@@ -6,7 +6,7 @@ const CUSTOMERS = [
   { name: "Aylin Soydan", email: "aylin.soydan@gmail.com", phone: "+90 532 411 20 89", city: "İstanbul", address: "Zorlu Center Kule 2 D:142, Beşiktaş" },
   { name: "Selin Demirel", email: "selin.demirel@outlook.com", phone: "+90 542 331 45 77", city: "İzmir", address: "Alsancak Mah. Atatürk Cad. No:88/4, Konak" },
   { name: "Melisa Karaca", email: "melisakaraca@artatelier.com", phone: "+90 533 892 14 02", city: "İstanbul", address: "Bağdat Caddesi No:312 K:3, Kadıköy" },
-  { name: "Zeynep Kurtaran", email: "zkurtaran@designiumlab.com", phone: "+90 542 285 77 69", city: "İstanbul", address: "Aymakoop Sanayi Sitesi, Başakşehir" },
+  { name: "Zeynep Arslan", email: "zeynep.arslan@gmail.com", phone: "+90 542 285 77 69", city: "İstanbul", address: "Ataşehir Bulvarı No:12 D:4, Ataşehir" },
   { name: "Leyla Alptekin", email: "leyla.alptekin@gmail.com", phone: "+90 530 554 90 12", city: "Ankara", address: "İran Caddesi No:45/8, Gaziosmanpaşa" },
   { name: "Derin Eren", email: "derin.eren@studiobeb.com", phone: "+90 535 782 33 41", city: "İstanbul", address: "Cevdet Paşa Cad. No:114 D:5, Bebek" },
   { name: "Yasemin Saygun", email: "yasemin.saygun@yahoo.com", phone: "+90 541 620 19 88", city: "Muğla", address: "Yalıkavak Marina Evleri No:24, Bodrum" },
@@ -220,7 +220,7 @@ export const getInitialOrders = (): Order[] => {
           "Kolay Gelsin": "KG",
           "PTT Kargo": "PT",
         };
-        const pfx = prefixes[trackingCarrier] || "DL";
+        const pfx = prefixes[trackingCarrier] || "GP";
         trackingNumber = `${pfx}${Math.floor(100000000 + (orderSeq * 9871) % 900000000)}`;
 
         const shipDate = new Date(createdAt);
@@ -235,7 +235,7 @@ export const getInitialOrders = (): Order[] => {
       }
 
       orders.push({
-        id: `DL-${orderSeq}`,
+        id: `GP-${orderSeq}`,
         customerName: customer.name,
         email: customer.email,
         phone: customer.phone,

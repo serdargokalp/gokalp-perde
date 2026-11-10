@@ -246,7 +246,7 @@ export default function CategoryManager() {
                         <span className="font-semibold text-slate-900 font-mono text-sm block">
                           {productCount}
                         </span>
-                        <span className="text-[10px] text-slate-500 block">çift ayakkabı</span>
+                        <span className="text-[10px] text-slate-500 block">perde modeli</span>
                       </td>
 
                       {/* Status Toggle */}

@@ -126,11 +126,29 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   // Load cart, products, categories, orders, coupon, and wishlist from localStorage
   useEffect(() => {
     try {
-      // Eski çakışan anahtarları temizle
-      localStorage.removeItem("designium_products");
-      localStorage.removeItem("designium_categories");
-      localStorage.removeItem("designium_cart");
-      localStorage.removeItem("designium_wishlist");
+      // Eski çakışan anahtarları tamamen temizle
+      const legacyKeys = [
+        "designium_products",
+        "designium_categories",
+        "designium_cart",
+        "designium_wishlist",
+        "designium_orders",
+        "designium_orders_2y_v2",
+        "designium_abandoned_carts",
+        "designium_applied_coupon",
+        "designium_stock_levels",
+        "designium_admin_auth",
+        "designium_return_requests",
+        "designium_checkout_draft",
+        "designium_customer",
+        "designium_customers_db",
+        "designium_lang",
+      ];
+      legacyKeys.forEach((key) => {
+        try {
+          localStorage.removeItem(key);
+        } catch {}
+      });
 
       const savedCart = localStorage.getItem("gokalp_perde_cart");
       if (savedCart) setItems(JSON.parse(savedCart));
@@ -158,7 +176,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       const savedOrders = localStorage.getItem("gokalp_perde_orders");
       if (savedOrders) {
-        setOrders(JSON.parse(savedOrders));
+        const parsed: Order[] = JSON.parse(savedOrders);
+        // Eski DL- kodlu veya ayakkabı siparişleri varsa temizle, GP- ile yenile
+        const hasLegacyDL = parsed.some((o) => o.id.startsWith("DL-") || o.email?.includes("designiumlab"));
+        if (hasLegacyDL) {
+          const fresh = getInitialOrders();
+          setOrders(fresh);
+          localStorage.setItem("gokalp_perde_orders", JSON.stringify(fresh));
+        } else {
+          setOrders(parsed);
+        }
       } else {
         const seeds = getInitialOrders();
         setOrders(seeds);
@@ -175,8 +202,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const resetToYearlyDemoOrders = () => {
     const seeds = getInitialOrders();
     setOrders(seeds);
-    localStorage.setItem("designium_orders", JSON.stringify(seeds));
-    localStorage.setItem("designium_orders_2y_v2", "true");
+    localStorage.setItem("gokalp_perde_orders", JSON.stringify(seeds));
+    localStorage.setItem("gokalp_perde_orders_2y_v2", "true");
   };
 
   // Save cart
@@ -337,7 +364,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setAppliedCoupon(null);
     setCouponError(null);
     try {
-      localStorage.removeItem("designium_applied_coupon");
+      localStorage.removeItem("gokalp_perde_coupon");
     } catch (e) {
       console.error(e);
     }
@@ -355,7 +382,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         ? prev.filter((id) => id !== productId)
         : [...prev, productId];
       try {
-        localStorage.setItem("designium_wishlist", JSON.stringify(next));
+        localStorage.setItem("gokalp_perde_wishlist", JSON.stringify(next));
       } catch (e) {
         console.error("Failed to save wishlist", e);
       }
@@ -381,10 +408,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       recovered: false,
     };
     try {
-      const existing = localStorage.getItem("designium_abandoned_carts");
+      const existing = localStorage.getItem("gokalp_perde_abandoned_carts");
       const list: AbandonedCart[] = existing ? JSON.parse(existing) : [];
       const updated = [newEntry, ...list.filter((c) => c.phone !== phone).slice(0, 49)];
-      localStorage.setItem("designium_abandoned_carts", JSON.stringify(updated));
+      localStorage.setItem("gokalp_perde_abandoned_carts", JSON.stringify(updated));
     } catch (e) {
       console.error("Failed to record abandoned cart", e);
     }
@@ -393,14 +420,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const createOrder = (orderData: Omit<Order, "id" | "createdAt" | "status">): Order => {
     const newOrder: Order = {
       ...orderData,
-      id: `DL-${Math.floor(100000 + Math.random() * 900000)}`,
+      id: `GP-${Math.floor(100000 + Math.random() * 900000)}`,
       status: "processing",
       createdAt: new Date().toISOString(),
     };
     setOrders((prev) => {
       const updated = [newOrder, ...prev];
       try {
-        localStorage.setItem("designium_orders", JSON.stringify(updated));
+        localStorage.setItem("gokalp_perde_orders", JSON.stringify(updated));
       } catch (e) {
         console.error("Failed to persist orders", e);
       }
@@ -427,7 +454,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         return o;
       });
       try {
-        localStorage.setItem("designium_orders", JSON.stringify(updated));
+        localStorage.setItem("gokalp_perde_orders", JSON.stringify(updated));
       } catch (e) {
         console.error("Failed to persist orders", e);
       }
@@ -450,7 +477,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           : o
       );
       try {
-        localStorage.setItem("designium_orders", JSON.stringify(updated));
+        localStorage.setItem("gokalp_perde_orders", JSON.stringify(updated));
       } catch (e) {
         console.error("Failed to persist orders", e);
       }
@@ -486,7 +513,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCategories((prev) => {
       const updated = [...prev, newCategory];
       try {
-        localStorage.setItem("designium_categories", JSON.stringify(updated));
+        localStorage.setItem("gokalp_perde_categories", JSON.stringify(updated));
       } catch (e) {
         console.error("Failed to persist categories", e);
       }
@@ -500,7 +527,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCategories((prev) => {
       const updated = prev.map((c) => (c.id === id ? { ...c, ...data } : c));
       try {
-        localStorage.setItem("designium_categories", JSON.stringify(updated));
+        localStorage.setItem("gokalp_perde_categories", JSON.stringify(updated));
       } catch (e) {
         console.error("Failed to persist categories", e);
       }
@@ -512,7 +539,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCategories((prev) => {
       const updated = prev.filter((c) => c.id !== id);
       try {
-        localStorage.setItem("designium_categories", JSON.stringify(updated));
+        localStorage.setItem("gokalp_perde_categories", JSON.stringify(updated));
       } catch (e) {
         console.error("Failed to persist categories", e);
       }

@@ -66,12 +66,12 @@ interface GlobalCatalogState {
 
 declare global {
   // eslint-disable-next-line no-var
-  var __designium_catalog_state__: GlobalCatalogState | undefined;
+  var __gokalp_perde_catalog_state__: GlobalCatalogState | undefined;
 }
 
 function initCatalogState(): GlobalCatalogState {
-  if (globalThis.__designium_catalog_state__ && globalThis.__designium_catalog_state__.isInitialized) {
-    return globalThis.__designium_catalog_state__;
+  if (globalThis.__gokalp_perde_catalog_state__ && globalThis.__gokalp_perde_catalog_state__.isInitialized) {
+    return globalThis.__gokalp_perde_catalog_state__;
   }
 
   const productsMap = new Map<string, ExtendedProduct>();
@@ -132,7 +132,7 @@ function initCatalogState(): GlobalCatalogState {
     isInitialized: true,
   };
 
-  globalThis.__designium_catalog_state__ = state;
+  globalThis.__gokalp_perde_catalog_state__ = state;
   return state;
 }
 
@@ -154,7 +154,7 @@ export function getProductStockLevels(productId: string): Record<number, number>
 
   if (typeof window !== "undefined") {
     try {
-      const saved = localStorage.getItem("designium_stock_levels");
+      const saved = localStorage.getItem("gokalp_perde_stock_levels") || localStorage.getItem("designium_stock_levels");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed[productId]) {
@@ -623,19 +623,18 @@ export function createOrUpdateProduct(data: Partial<ExtendedProduct>): ExtendedP
     currency: data.currency || "TRY",
     images,
     sizes,
-    colors: data.colors || ["Siyah"],
-    heelHeight: data.heelHeight || "8.5 cm",
+    colors: data.colors || ["Kırık Beyaz"],
     material: data.material || {
-      tr: "Hakiki Deri",
-      en: "Genuine Leather",
+      tr: "1. Sınıf Keten / Polyester Kumaş",
+      en: "Premium Linen / Polyester Fabric",
     },
     description: data.description || {
-      tr: "Designium Lab özel işçilikli el yapımı ayakkabı.",
-      en: "Handcrafted luxury footwear by Designium Lab.",
+      tr: "Gökalp Perde özel ölçü atölye dikimi perde.",
+      en: "Bespoke custom-sized curtain by Gökalp Perde atelier.",
     },
     features: data.features || {
-      tr: ["El yapımı", "Özel tasarım"],
-      en: ["Handmade", "Bespoke craft"],
+      tr: ["Özel ölçü dikim", "Kornişe asılmaya hazır"],
+      en: ["Custom tailored", "Ready to hang"],
     },
     inStock: true,
     isNew: data.isNew !== undefined ? data.isNew : true,
@@ -682,14 +681,14 @@ function recalculateProductTotals(prod: ExtendedProduct): void {
 function syncClientLocalStorage(prod: ExtendedProduct): void {
   if (typeof window !== "undefined") {
     try {
-      const saved = localStorage.getItem("designium_stock_levels");
+      const saved = localStorage.getItem("gokalp_perde_stock_levels") || localStorage.getItem("designium_stock_levels");
       const current = saved ? JSON.parse(saved) : {};
       const prodStockMap: Record<number, number> = {};
       prod.variants.forEach((v) => {
         prodStockMap[v.size] = v.stock;
       });
       current[prod.id] = prodStockMap;
-      localStorage.setItem("designium_stock_levels", JSON.stringify(current));
+      localStorage.setItem("gokalp_perde_stock_levels", JSON.stringify(current));
     } catch (e) {
       console.warn("Client localStorage sync error:", e);
     }

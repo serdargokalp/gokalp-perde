@@ -584,7 +584,7 @@ export const exportOrdersToCSV = (orders: Order[]): void => {
   const link = document.createElement("a");
   const dateStr = new Date().toISOString().split("T")[0];
   link.setAttribute("href", url);
-  link.setAttribute("download", `designium-orders-${dateStr}.csv`);
+  link.setAttribute("download", `gokalp-perde-orders-${dateStr}.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

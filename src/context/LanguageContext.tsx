@@ -17,7 +17,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>("tr");
 
   useEffect(() => {
-    const saved = localStorage.getItem("designium_lang") as Language;
+    const saved = (localStorage.getItem("gokalp_perde_lang") || localStorage.getItem("designium_lang")) as Language;
     if (saved && (saved === "tr" || saved === "en")) {
       setLanguageState(saved);
       if (typeof document !== "undefined") {
@@ -32,7 +32,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
-    localStorage.setItem("designium_lang", lang);
+    localStorage.setItem("gokalp_perde_lang", lang);
     if (typeof document !== "undefined") {
       document.documentElement.lang = lang;
     }

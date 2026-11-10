@@ -234,7 +234,7 @@ function OrderTrackingContent() {
             Perde Siparişinizin Durumunu Öğrenin
           </h1>
           <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
-            Sipariş numaranızı (Örn: <strong className="text-emerald-700 font-mono">ORD-001</strong>) veya sipariş esnasında verdiğiniz telefon numaranızı girerek atölye dikim ve kargo takip durumuna ulaşabilirsiniz.
+            Sipariş numaranızı (Örn: <strong className="text-emerald-700 font-mono">GP-982144</strong>) veya sipariş esnasında verdiğiniz telefon numaranızı girerek atölye dikim ve kargo takip durumuna ulaşabilirsiniz.
           </p>
 
           <form onSubmit={onSubmit} className="pt-4 flex flex-col sm:flex-row gap-2 max-w-lg mx-auto">
@@ -244,7 +244,7 @@ function OrderTrackingContent() {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Örn: ORD-001 veya 0532..."
+                placeholder="Örn: GP-982144 veya 0532..."
                 className="w-full bg-white border border-slate-300 rounded-xl pl-11 pr-4 py-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition shadow-xs font-mono"
               />
             </div>

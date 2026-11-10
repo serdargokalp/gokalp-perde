@@ -127,15 +127,15 @@ const INITIAL_DEMO_ABANDONED_CARTS: AbandonedCart[] = [
     city: "İstanbul",
     items: [
       {
-        name: "NOCTURNE Sculptural Boot",
-        size: 38,
-        color: "Noir Black",
-        price: 5400,
+        name: "Doğal Keten Dokulu Düz Tül Perde",
+        size: 1,
+        color: "Kırık Beyaz",
+        price: 450,
         quantity: 1,
-        image: "/images/products/boot-1.jpg",
+        image: "/images/perde/tul-1.jpg",
       },
     ],
-    total: 5400,
+    total: 2450,
     abandonedAt: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
     recovered: false,
   },
@@ -163,7 +163,7 @@ const INITIAL_DEMO_ABANDONED_CARTS: AbandonedCart[] = [
         image: "/images/perde/stor-1.jpg",
       },
     ],
-    total: 9800,
+    total: 5800,
     abandonedAt: new Date(Date.now() - 8 * 3600 * 1000).toISOString(),
     recovered: false,
   },
@@ -175,15 +175,15 @@ const INITIAL_DEMO_ABANDONED_CARTS: AbandonedCart[] = [
     city: "Ankara",
     items: [
       {
-        name: "LUMIERE Sculpted Mule",
-        size: 39,
-        color: "Ivory Pearl",
-        price: 4200,
+        name: "Bambu Dokuma Çift Mekanizmalı Zebra Perde",
+        size: 1,
+        color: "Açık Bej",
+        price: 520,
         quantity: 1,
-        image: "/images/products/mule-1.jpg",
+        image: "/images/perde/zebra-1.jpg",
       },
     ],
-    total: 4200,
+    total: 3120,
     abandonedAt: new Date(Date.now() - 22 * 3600 * 1000).toISOString(),
     recovered: false,
   },
@@ -195,15 +195,15 @@ const INITIAL_DEMO_ABANDONED_CARTS: AbandonedCart[] = [
     city: "Bursa",
     items: [
       {
-        name: "SIRENA Leather Platform",
-        size: 38,
-        color: "Cognac Brown",
-        price: 5200,
+        name: "Lüks Kadife Ağır Dökümlü Fon Perde",
+        size: 1,
+        color: "Zümrüt Yeşili",
+        price: 780,
         quantity: 1,
-        image: "/images/products/boot-2.jpg",
+        image: "/images/perde/fon-1.jpg",
       },
     ],
-    total: 5200,
+    total: 4680,
     abandonedAt: new Date(Date.now() - 36 * 3600 * 1000).toISOString(),
     recovered: true,
   },
@@ -211,70 +211,70 @@ const INITIAL_DEMO_ABANDONED_CARTS: AbandonedCart[] = [
 
 const INITIAL_DEMO_RETURN_REQUESTS: AdminReturnRequest[] = [
   {
-    id: "DL-RMA-849201",
-    orderId: "DL-982144",
+    id: "GP-RMA-849201",
+    orderId: "GP-982144",
     customerName: "Elif Demir",
     phone: "0533 890 1234",
     email: "elif.demir@gmail.com",
-    items: [
-      {
-        productName: "NOCTURNE Sculptural Boot",
-        size: 38,
-        color: "Noir Black",
-        quantity: 1,
-        price: 5400,
-      },
-    ],
-    type: "exchange",
-    exchangeSize: 39,
-    reason: "Beden Küçük Geldi",
-    customerNote: "Tasarım harika fakat kalıbı dar geldiği için bir numara büyüğü ile değiştirmek istiyorum.",
-    agreementCode: "DL-RMA-849201",
-    carrier: "Yurtiçi Kargo",
-    status: "pending",
-    createdAt: new Date(Date.now() - 4 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: "DL-RMA-412953",
-    orderId: "DL-734190",
-    customerName: "Melis Kaya",
-    phone: "0532 456 7890",
-    email: "melis.kaya@yahoo.com",
-    items: [
-      {
-        productName: "LUMIERE Sculpted Mule",
-        size: 37,
-        color: "Ivory Pearl",
-        quantity: 1,
-        price: 4200,
-      },
-    ],
-    type: "refund",
-    reason: "Kalıp Ayağıma Uymadı",
-    customerNote: "Topuk yüksekliği beklediğimden farklı geldi, iade talep ediyorum.",
-    agreementCode: "DL-RMA-412953",
-    carrier: "Yurtiçi Kargo",
-    status: "approved",
-    createdAt: new Date(Date.now() - 28 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: "DL-RMA-902314",
-    orderId: "DL-623812",
-    customerName: "Zeynep Arslan",
-    phone: "0535 678 1234",
-    email: "zeynep.arslan@gmail.com",
     items: [
       {
         productName: "Doğal Keten Dokulu Düz Tül Perde",
         size: 1,
         color: "Kırık Beyaz",
         quantity: 1,
-        price: 450,
+        price: 2450,
+      },
+    ],
+    type: "exchange",
+    exchangeSize: 1,
+    reason: "Ölçü Uzun Geldi (Boy Kısaltma Talebi)",
+    customerNote: "Tül harika dökümlü fakat yere 4 cm fazla sürtünüyor, boyunun 250 cm'e kısaltılmasını rica ediyorum.",
+    agreementCode: "GP-RMA-849201",
+    carrier: "Yurtiçi Kargo",
+    status: "pending",
+    createdAt: new Date(Date.now() - 4 * 3600 * 1000).toISOString(),
+  },
+  {
+    id: "GP-RMA-412953",
+    orderId: "GP-734190",
+    customerName: "Melis Kaya",
+    phone: "0532 456 7890",
+    email: "melis.kaya@yahoo.com",
+    items: [
+      {
+        productName: "Bambu Dokuma Çift Mekanizmalı Zebra Perde",
+        size: 1,
+        color: "Açık Bej",
+        quantity: 1,
+        price: 3120,
       },
     ],
     type: "refund",
-    reason: "Tasarım Beklentimi Karşılamadı",
-    agreementCode: "DL-RMA-902314",
+    reason: "Pencereye En Ölçüsü Uymadı",
+    customerNote: "Korniş yerine tavan montajı yaparken sağ duvara çarptı, daraltma talep ediyorum.",
+    agreementCode: "GP-RMA-412953",
+    carrier: "Yurtiçi Kargo",
+    status: "approved",
+    createdAt: new Date(Date.now() - 28 * 3600 * 1000).toISOString(),
+  },
+  {
+    id: "GP-RMA-902314",
+    orderId: "GP-623812",
+    customerName: "Zeynep Arslan",
+    phone: "0535 678 1234",
+    email: "zeynep.arslan@gmail.com",
+    items: [
+      {
+        productName: "Lüks Kadife Ağır Dökümlü Fon Perde",
+        size: 1,
+        color: "Zümrüt Yeşili",
+        quantity: 1,
+        price: 3900,
+      },
+    ],
+    type: "refund",
+    reason: "Renk Tonu Koltukla Uyuşmadı",
+    agreementCode: "GP-RMA-902314",
     carrier: "Yurtiçi Kargo",
     status: "completed",
     createdAt: new Date(Date.now() - 72 * 3600 * 1000).toISOString(),
@@ -412,7 +412,7 @@ export default function AdminPage() {
   const [newSizes, setNewSizes] = useState<number[]>([1]);
   const [newSizeStocks, setNewSizeStocks] = useState<Record<number, number>>({ 1: 50 });
   const [newCustomSizeInput, setNewCustomSizeInput] = useState<string>("");
-  const [newImages, setNewImages] = useState<string[]>(["/images/products/shoe-1.jpg"]);
+  const [newImages, setNewImages] = useState<string[]>(["/images/perde/tul-1.jpg"]);
   const [newProductImageUrl, setNewProductImageUrl] = useState("");
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -430,26 +430,28 @@ export default function AdminPage() {
   // Check auth & load stock levels on mount
   useEffect(() => {
     setIsMounted(true);
-    const savedAuth = localStorage.getItem("designium_admin_auth");
+    const savedAuth = localStorage.getItem("gokalp_perde_admin_auth") || localStorage.getItem("designium_admin_auth");
     if (savedAuth === "true") {
       setIsAuthenticated(true);
     }
 
     try {
-      const savedStock = localStorage.getItem("designium_stock_levels");
+      const savedStock = localStorage.getItem("gokalp_perde_stock_levels");
       if (savedStock) {
         setStockLevels(JSON.parse(savedStock));
       } else {
         const initialStock: Record<string, Record<number, number>> = {
-          "dl-01": { 36: 4, 37: 2, 38: 5, 39: 1, 40: 3 },
-          "dl-02": { 36: 1, 37: 3, 38: 2, 39: 4, 40: 0 },
-          "dl-03": { 36: 5, 37: 4, 38: 1, 39: 3, 40: 2 },
-          "dl-04": { 36: 2, 37: 6, 38: 3, 39: 1, 40: 4 },
-          "dl-05": { 36: 3, 37: 1, 38: 4, 39: 2, 40: 1 },
-          "dl-06": { 36: 2, 37: 5, 38: 2, 39: 3, 40: 0 },
+          "prod-tul-01": { 1: 50 },
+          "prod-tul-02": { 1: 35 },
+          "prod-stor-01": { 1: 40 },
+          "prod-zebra-01": { 1: 28 },
+          "prod-fon-01": { 1: 30 },
+          "prod-jaluzi-01": { 1: 25 },
+          "prod-plise-01": { 1: 45 },
+          "prod-tul-03": { 1: 60 },
         };
         setStockLevels(initialStock);
-        localStorage.setItem("designium_stock_levels", JSON.stringify(initialStock));
+        localStorage.setItem("gokalp_perde_stock_levels", JSON.stringify(initialStock));
       }
     } catch (e) {
       console.error("Failed to load stock levels", e);
@@ -457,13 +459,13 @@ export default function AdminPage() {
 
     // Load Abandoned Carts from localStorage
     try {
-      const savedCarts = localStorage.getItem("designium_abandoned_carts");
+      const savedCarts = localStorage.getItem("gokalp_perde_abandoned_carts");
       if (savedCarts) {
         const parsed = JSON.parse(savedCarts);
         setAbandonedCarts(parsed.length > 0 ? parsed : INITIAL_DEMO_ABANDONED_CARTS);
       } else {
         setAbandonedCarts(INITIAL_DEMO_ABANDONED_CARTS);
-        localStorage.setItem("designium_abandoned_carts", JSON.stringify(INITIAL_DEMO_ABANDONED_CARTS));
+        localStorage.setItem("gokalp_perde_abandoned_carts", JSON.stringify(INITIAL_DEMO_ABANDONED_CARTS));
       }
     } catch (e) {
       setAbandonedCarts(INITIAL_DEMO_ABANDONED_CARTS);
@@ -471,13 +473,13 @@ export default function AdminPage() {
 
     // Load Return Requests from localStorage
     try {
-      const savedReturns = localStorage.getItem("designium_return_requests");
+      const savedReturns = localStorage.getItem("gokalp_perde_return_requests");
       if (savedReturns) {
         const parsed = JSON.parse(savedReturns);
         setReturnRequests(parsed.length > 0 ? parsed : INITIAL_DEMO_RETURN_REQUESTS);
       } else {
         setReturnRequests(INITIAL_DEMO_RETURN_REQUESTS);
-        localStorage.setItem("designium_return_requests", JSON.stringify(INITIAL_DEMO_RETURN_REQUESTS));
+        localStorage.setItem("gokalp_perde_return_requests", JSON.stringify(INITIAL_DEMO_RETURN_REQUESTS));
       }
     } catch (e) {
       setReturnRequests(INITIAL_DEMO_RETURN_REQUESTS);
@@ -498,7 +500,7 @@ export default function AdminPage() {
         c.id === cartId ? { ...c, recovered: true } : c
       );
       try {
-        localStorage.setItem("designium_abandoned_carts", JSON.stringify(updated));
+        localStorage.setItem("gokalp_perde_abandoned_carts", JSON.stringify(updated));
       } catch (err) {
         console.error("Error updating abandoned cart", err);
       }
@@ -510,7 +512,7 @@ export default function AdminPage() {
   const handleResetAbandonedCarts = () => {
     setAbandonedCarts(INITIAL_DEMO_ABANDONED_CARTS);
     try {
-      localStorage.setItem("designium_abandoned_carts", JSON.stringify(INITIAL_DEMO_ABANDONED_CARTS));
+      localStorage.setItem("gokalp_perde_abandoned_carts", JSON.stringify(INITIAL_DEMO_ABANDONED_CARTS));
     } catch (err) {
       console.error(err);
     }
@@ -527,7 +529,7 @@ export default function AdminPage() {
         r.id === requestId ? { ...r, status: newStatus } : r
       );
       try {
-        localStorage.setItem("designium_return_requests", JSON.stringify(updated));
+        localStorage.setItem("gokalp_perde_return_requests", JSON.stringify(updated));
       } catch (err) {
         console.error("Error updating return request", err);
       }
@@ -546,18 +548,18 @@ export default function AdminPage() {
   const handleResetReturnRequests = () => {
     setReturnRequests(INITIAL_DEMO_RETURN_REQUESTS);
     try {
-      localStorage.setItem("designium_return_requests", JSON.stringify(INITIAL_DEMO_RETURN_REQUESTS));
+      localStorage.setItem("gokalp_perde_return_requests", JSON.stringify(INITIAL_DEMO_RETURN_REQUESTS));
     } catch (err) {
       console.error(err);
     }
-    showToast("Örnek iade ve değişim talepleri yenilendi.");
+    showToast("Örnek iade ve tadilat talepleri yenilendi.");
   };
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (username.trim() === "atakan" && password === "kurtaran") {
       setIsAuthenticated(true);
-      localStorage.setItem("designium_admin_auth", "true");
+      localStorage.setItem("gokalp_perde_admin_auth", "true");
       setAuthError("");
     } else {
       setAuthError("Geçersiz kullanıcı adı veya şifre. Lütfen bilgilerinizi kontrol edin.");
@@ -566,6 +568,7 @@ export default function AdminPage() {
 
   const handleLogout = () => {
     setIsAuthenticated(false);
+    localStorage.removeItem("gokalp_perde_admin_auth");
     localStorage.removeItem("designium_admin_auth");
     setUsername("");
     setPassword("");
@@ -864,7 +867,7 @@ export default function AdminPage() {
           [size]: nextQty,
         },
       };
-      localStorage.setItem("designium_stock_levels", JSON.stringify(updated));
+      localStorage.setItem("gokalp_perde_stock_levels", JSON.stringify(updated));
       return updated;
     });
   };
@@ -931,7 +934,7 @@ export default function AdminPage() {
   const handleToggleStock = (productId: string) => {
     setProducts((prev) => {
       const updated = prev.map((p) => (p.id === productId ? { ...p, inStock: !p.inStock } : p));
-      localStorage.setItem("designium_products", JSON.stringify(updated));
+      localStorage.setItem("gokalp_perde_products", JSON.stringify(updated));
       return updated;
     });
     showToast("Ürün satış durumu güncellendi.");
@@ -966,7 +969,7 @@ export default function AdminPage() {
     // Load product gallery images
     const initialImages = (product.images && product.images.length > 0)
       ? [...product.images]
-      : ["/images/products/shoe-1.jpg"];
+      : ["/images/perde/tul-1.jpg"];
     setEditImages(initialImages);
     setNewImageUrl("");
   };
@@ -1086,7 +1089,7 @@ export default function AdminPage() {
     }
 
     const sortedSizes = [...editSizes].sort((a, b) => a - b);
-    const savedImages = editImages.length > 0 ? editImages : (editingProduct.images || ["/images/products/shoe-1.jpg"]);
+    const savedImages = editImages.length > 0 ? editImages : (editingProduct.images || ["/images/perde/tul-1.jpg"]);
 
     setProducts((prev) => {
       const updated = prev.map((item) => {
@@ -1106,7 +1109,7 @@ export default function AdminPage() {
         }
         return item;
       });
-      localStorage.setItem("designium_products", JSON.stringify(updated));
+      localStorage.setItem("gokalp_perde_products", JSON.stringify(updated));
       return updated;
     });
 
@@ -1118,7 +1121,7 @@ export default function AdminPage() {
         ...prev,
         [editingProduct.id]: updatedProdStock,
       };
-      localStorage.setItem("designium_stock_levels", JSON.stringify(updated));
+      localStorage.setItem("gokalp_perde_stock_levels", JSON.stringify(updated));
       return updated;
     });
 
@@ -1168,7 +1171,7 @@ export default function AdminPage() {
       curtainType: 'tul',
       price: Number(newPrice),
       currency: "TRY",
-      images: newImages.length > 0 ? newImages : ["/images/products/shoe-1.jpg"],
+      images: newImages.length > 0 ? newImages : ["/images/perde/tul-1.jpg"],
       sizes: sortedSizes,
       colors: ["Siyah"],
       heelHeight: newHeel,
@@ -1187,7 +1190,7 @@ export default function AdminPage() {
 
     setProducts((prev) => {
       const updated = [newProduct, ...prev];
-      localStorage.setItem("designium_products", JSON.stringify(updated));
+      localStorage.setItem("gokalp_perde_products", JSON.stringify(updated));
       return updated;
     });
 
@@ -1196,7 +1199,7 @@ export default function AdminPage() {
         ...prev,
         [newId]: newSizeStocks,
       };
-      localStorage.setItem("designium_stock_levels", JSON.stringify(updated));
+      localStorage.setItem("gokalp_perde_stock_levels", JSON.stringify(updated));
       return updated;
     });
 
@@ -1207,7 +1210,7 @@ export default function AdminPage() {
     setNewDescriptionEn("");
     setNewLangTab("tr");
     setNewSizes([36, 37, 38, 39, 40]);
-    setNewImages(["/images/products/shoe-1.jpg"]);
+    setNewImages(["/images/perde/tul-1.jpg"]);
     setNewProductImageUrl("");
     showToast(`"${newName}" koleksiyona başarıyla eklendi.`);
   };
@@ -1646,10 +1649,10 @@ export default function AdminPage() {
                   </span>
                 </div>
 
-                {/* 4. SATILAN AYAKKABI */}
+                {/* 4. SATILAN PERDE */}
                 <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm space-y-2 relative overflow-hidden group hover:border-luxury-gold/50 transition duration-200">
                   <div className="flex items-center justify-between text-slate-500">
-                    <span className="text-xs uppercase tracking-wider font-medium">Satılan Ayakkabı</span>
+                    <span className="text-xs uppercase tracking-wider font-medium">Satılan Perde</span>
                     <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
                       <Package className="w-4 h-4" />
                     </div>
@@ -1933,7 +1936,7 @@ export default function AdminPage() {
                   <thead className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-600 font-semibold">
                     <tr>
                       <th className="py-3 px-4">Sıra</th>
-                      <th className="py-3 px-4">Ayakkabı Modeli</th>
+                      <th className="py-3 px-4">Perde Modeli</th>
                       <th className="py-3 px-4">Kategori</th>
                       <th className="py-3 px-4">Satılan Miktar</th>
                       <th className="py-3 px-4">Dönem Cirosu</th>
@@ -1946,7 +1949,7 @@ export default function AdminPage() {
                     {comprehensiveSalesList.length === 0 ? (
                       <tr>
                         <td colSpan={8} className="py-8 text-center text-slate-400">
-                          Seçilen filtrelere uygun tasarım bulunamadı.
+                          Seçilen filtrelere uygun perde modeli bulunamadı.
                         </td>
                       </tr>
                     ) : (
@@ -1962,7 +1965,7 @@ export default function AdminPage() {
                               <div className="flex items-center gap-3">
                                 <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 flex-shrink-0">
                                   <Image
-                                    src={row.product.images[0] || "/images/products/shoe-1.jpg"}
+                                    src={row.product.images[0] || "/images/perde/tul-1.jpg"}
                                     alt={row.product.name.tr}
                                     fill
                                     className="object-cover"
@@ -1973,7 +1976,7 @@ export default function AdminPage() {
                                     {row.product.name.tr}
                                   </span>
                                   <span className="text-[10px] text-slate-400 block">
-                                    {row.product.heelHeight ? `Topuk: ${row.product.heelHeight}` : "Atelier Kalıp"}
+                                    {row.product.curtainType ? `Tür: ${row.product.curtainType.toUpperCase()}` : "Özel Ölçü Atölye"}
                                   </span>
                                 </div>
                               </div>
@@ -2605,7 +2608,7 @@ export default function AdminPage() {
                         <div className="flex items-center gap-4">
                           <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 flex-shrink-0">
                             <Image
-                              src={prod.images[0] || "/images/products/shoe-1.jpg"}
+                              src={prod.images[0] || "/images/perde/tul-1.jpg"}
                               alt={prod.name.tr}
                               fill
                               className="object-cover"
@@ -2745,7 +2748,7 @@ export default function AdminPage() {
                             <td className="py-3 px-4">
                               <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 flex-shrink-0">
                                 <Image
-                                  src={prod.images[0] || "/images/products/shoe-1.jpg"}
+                                  src={prod.images[0] || "/images/perde/tul-1.jpg"}
                                   alt={prod.name.tr}
                                   fill
                                   className="object-cover"
@@ -3561,7 +3564,7 @@ export default function AdminPage() {
                                   <div key={idx} className="flex items-center gap-2">
                                     <div className="relative w-8 h-8 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 flex-shrink-0">
                                       <Image
-                                        src={it.image || "/images/products/shoe-1.jpg"}
+                                        src={it.image || "/images/perde/tul-1.jpg"}
                                         alt={it.name}
                                         fill
                                         className="object-cover"
@@ -4135,7 +4138,7 @@ export default function AdminPage() {
                   <input
                     type="text"
                     required
-                    placeholder="Örn: NOCTURNE Sculptural Boot"
+                    placeholder="Örn: Doğal Keten Dokulu Tül Perde"
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-luxury-gold focus:ring-1 focus:ring-luxury-gold"
@@ -4151,7 +4154,7 @@ export default function AdminPage() {
                   </div>
                   <input
                     type="text"
-                    placeholder="e.g. NOCTURNE Sculptural Boot"
+                    placeholder="e.g. Natural Linen Sheer Curtain"
                     value={newNameEn}
                     onChange={(e) => setNewNameEn(e.target.value)}
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-luxury-gold focus:ring-1 focus:ring-luxury-gold"
@@ -4240,8 +4243,8 @@ export default function AdminPage() {
                   }
                   placeholder={
                     newLangTab === "tr"
-                      ? "Tasarım felsefesi ve kalıp detayı..."
-                      : "Editorial design philosophy, handcrafted details and Italian fit notes..."
+                      ? "Kumaş dokusu, döküm ve dikiş detayları..."
+                      : "Fabric texture, drapery, bespoke sewing and care details..."
                   }
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-luxury-gold focus:ring-1 focus:ring-luxury-gold"
                 />
@@ -4502,17 +4505,25 @@ export default function AdminPage() {
                       Veya Atölye Koleksiyonundan Hızlı Seç:
                     </span>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => {
-                        const path = `/images/products/shoe-${n}.jpg`;
-                        const isAdded = newImages.includes(path);
+                      {[
+                        { label: "Tül 1", path: "/images/perde/tul-1.jpg" },
+                        { label: "Tül 2", path: "/images/perde/tul-2.jpg" },
+                        { label: "Tül 3", path: "/images/perde/tul-3.jpg" },
+                        { label: "Fon 1", path: "/images/perde/fon-1.jpg" },
+                        { label: "Stor 1", path: "/images/perde/stor-1.jpg" },
+                        { label: "Zebra 1", path: "/images/perde/zebra-1.jpg" },
+                        { label: "Salon", path: "/images/perde/lookbook-salon.jpg" },
+                        { label: "Yatak", path: "/images/perde/lookbook-yatak.jpg" },
+                      ].map((preset) => {
+                        const isAdded = newImages.includes(preset.path);
                         return (
                           <button
-                            key={n}
+                            key={preset.path}
                             type="button"
                             disabled={isAdded}
                             onClick={() => {
-                              setNewImages((prev) => [...prev, path]);
-                              showToast(`Model fotoğrafı ${n} eklendi.`);
+                              setNewImages((prev) => [...prev, preset.path]);
+                              showToast(`${preset.label} fotoğrafı eklendi.`);
                             }}
                             className={`px-2 py-1 rounded-lg text-[11px] font-mono font-medium transition ${
                               isAdded
@@ -4520,7 +4531,7 @@ export default function AdminPage() {
                                 : "bg-white hover:bg-slate-900 hover:text-white text-slate-700 border border-slate-200 shadow-2xs"
                             }`}
                           >
-                            + Fotoğraf {n}
+                            + {preset.label}
                           </button>
                         );
                       })}
@@ -4742,8 +4753,8 @@ export default function AdminPage() {
                   }
                   placeholder={
                     editLangTab === "tr"
-                      ? "Tasarım felsefesi ve kalıp detayı..."
-                      : "Editorial design philosophy, handcrafted details and Italian fit notes..."
+                      ? "Kumaş dokusu, döküm ve dikiş detayları..."
+                      : "Fabric texture, drapery, bespoke sewing and care details..."
                   }
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-luxury-gold focus:ring-1 focus:ring-luxury-gold"
                 />
@@ -5004,17 +5015,25 @@ export default function AdminPage() {
                       Veya Atölye Koleksiyonundan Hızlı Seç:
                     </span>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => {
-                        const path = `/images/products/shoe-${n}.jpg`;
-                        const isAdded = editImages.includes(path);
+                      {[
+                        { label: "Tül 1", path: "/images/perde/tul-1.jpg" },
+                        { label: "Tül 2", path: "/images/perde/tul-2.jpg" },
+                        { label: "Tül 3", path: "/images/perde/tul-3.jpg" },
+                        { label: "Fon 1", path: "/images/perde/fon-1.jpg" },
+                        { label: "Stor 1", path: "/images/perde/stor-1.jpg" },
+                        { label: "Zebra 1", path: "/images/perde/zebra-1.jpg" },
+                        { label: "Salon", path: "/images/perde/lookbook-salon.jpg" },
+                        { label: "Yatak", path: "/images/perde/lookbook-yatak.jpg" },
+                      ].map((preset) => {
+                        const isAdded = editImages.includes(preset.path);
                         return (
                           <button
-                            key={n}
+                            key={preset.path}
                             type="button"
                             disabled={isAdded}
                             onClick={() => {
-                              setEditImages((prev) => [...prev, path]);
-                              showToast(`Model fotoğrafı ${n} eklendi.`);
+                              setEditImages((prev) => [...prev, preset.path]);
+                              showToast(`${preset.label} fotoğrafı eklendi.`);
                             }}
                             className={`px-2 py-1 rounded-lg text-[11px] font-mono font-medium transition ${
                               isAdded
@@ -5022,7 +5041,7 @@ export default function AdminPage() {
                                 : "bg-white hover:bg-slate-900 hover:text-white text-slate-700 border border-slate-200 shadow-2xs"
                             }`}
                           >
-                            + Fotoğraf {n}
+                            + {preset.label}
                           </button>
                         );
                       })}
@@ -5497,7 +5516,7 @@ export default function AdminPage() {
                             <div className="flex items-center gap-2.5">
                               <div className="relative w-9 h-9 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 flex-shrink-0">
                                 <Image
-                                  src={it.product.images[0] || "/images/products/shoe-1.jpg"}
+                                  src={it.product.images[0] || "/images/perde/tul-1.jpg"}
                                   alt={it.product.name.tr}
                                   fill
                                   className="object-cover"

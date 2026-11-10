@@ -222,15 +222,15 @@ export const PRESEEDED_CUSTOMERS_MAP: Record<string, CustomerProfile> = {
 // Global in-memory customer store for server-side API consistency
 declare global {
   // eslint-disable-next-line no-var
-  var __designium_customers: Record<string, CustomerProfile> | undefined;
+  var __gokalp_perde_customers: Record<string, CustomerProfile> | undefined;
 }
 
 export function getServerCustomerStore(): Record<string, CustomerProfile> {
-  if (!globalThis.__designium_customers) {
-    globalThis.__designium_customers = JSON.parse(
+  if (!globalThis.__gokalp_perde_customers) {
+    globalThis.__gokalp_perde_customers = JSON.parse(
       JSON.stringify(PRESEEDED_CUSTOMERS_MAP)
     );
   }
-  return globalThis.__designium_customers!;
+  return globalThis.__gokalp_perde_customers!;
 }
 

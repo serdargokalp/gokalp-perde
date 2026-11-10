@@ -5,47 +5,47 @@
 @tailwind utilities;
 
 :root {
-  --background: #0a0a0b;
-  --foreground: #f4f4f5;
+  --background: #ffffff;
+  --foreground: #0f172a;
   --font-serif: 'Playfair Display', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: #0a0a0b;
-  color: #f4f4f5;
-  color-scheme: dark;
+  background-color: #ffffff;
+  color: #0f172a;
+  color-scheme: light;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: #ffffff;
+  color: #0f172a;
   font-family: var(--font-sans);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Custom Luxury Scrollbar */
+/* Custom Clean Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0a0a0b;
+  background: #f8fafc;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #cbd5e1;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #c5a880;
+  background: #059669;
 }
 
 ::selection {
-  background: #c5a880;
-  color: #000000;
+  background: #059669;
+  color: #ffffff;
 }

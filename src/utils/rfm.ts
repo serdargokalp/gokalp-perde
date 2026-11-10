@@ -404,7 +404,7 @@ export function exportRFMCustomersToCSV(
   const url = URL.createObjectURL(blob);
 
   const cleanLabel = segmentLabel.toLowerCase().replace(/[^a-z0-9]/g, "_");
-  const filename = `designium_rfm_${cleanLabel}_${new Date().toISOString().slice(0, 10)}.csv`;
+  const filename = `gokalp_perde_rfm_${cleanLabel}_${new Date().toISOString().slice(0, 10)}.csv`;
 
   const link = document.createElement("a");
   link.setAttribute("href", url);

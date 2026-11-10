@@ -45,9 +45,9 @@ export interface CustomerContextType {
 
 const CustomerContext = createContext<CustomerContextType | undefined>(undefined);
 
-const DRAFT_STORAGE_KEY = "designium_checkout_draft";
-const CUSTOMER_STORAGE_KEY = "designium_customer";
-const CUSTOMERS_DB_KEY = "designium_customers_db";
+const DRAFT_STORAGE_KEY = "gokalp_perde_checkout_draft";
+const CUSTOMER_STORAGE_KEY = "gokalp_perde_customer";
+const CUSTOMERS_DB_KEY = "gokalp_perde_customers_db";
 
 // In-memory OTP storage for simulation
 const otpCache: Record<string, string> = {};
@@ -311,7 +311,7 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
     await new Promise((resolve) => setTimeout(resolve, 400));
 
     console.log(
-      `[Designium SMS Simulation] OTP for ${cleaned}: ${generatedCode} (Master test code: 123456)`
+      `[Gökalp Perde SMS Doğrulama] ${cleaned} numarası için tek kullanımlık kod: ${generatedCode} (Geliştirici test kodu: 123456)`
     );
 
     return {

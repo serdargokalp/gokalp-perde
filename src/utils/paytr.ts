@@ -332,8 +332,8 @@ export async function createPayTrPaymentToken(
     params.append("user_name", input.userName);
     params.append("user_address", input.address);
     params.append("user_phone", input.phone);
-    params.append("merchant_ok_url", "https://designiumlab.vercel.app/siparis-takip?paytr_status=success");
-    params.append("merchant_fail_url", "https://designiumlab.vercel.app/siparis-takip?paytr_status=fail");
+    params.append("merchant_ok_url", "https://gokalp-perde.fly.dev/siparis-takip?paytr_status=success");
+    params.append("merchant_fail_url", "https://gokalp-perde.fly.dev/siparis-takip?paytr_status=fail");
     params.append("timeout_limit", "30");
     params.append("currency", currency);
     params.append("test_mode", testModeStr);
