@@ -978,23 +978,20 @@ export default function AdminPage() {
     setEditNameEn(product.name.en || product.name.tr);
     setEditCategory(product.category);
     setEditPrice(product.price);
-    setEditHeelHeight(product.heelHeight || "");
+    setEditHeelHeight(product.heelHeight || "280 cm (Maks. 300 cm Boy)");
     setEditMaterialTr(product.material.tr);
     setEditMaterialEn(product.material.en || product.material.tr);
     setEditDescriptionTr(product.description.tr);
     setEditDescriptionEn(product.description.en || product.description.tr);
     setEditInStock(product.inStock);
 
-    // Load product sizes & stock levels
-    const initialSizes = (product.sizes && product.sizes.length > 0 ? product.sizes : [36, 37, 38, 39, 40]).slice().sort((a, b) => a - b);
-    setEditSizes(initialSizes);
-
-    const prodStocks = stockLevels[product.id] || { 36: 3, 37: 3, 38: 3, 39: 3, 40: 3 };
-    const stockMap: Record<number, number> = {};
-    initialSizes.forEach((sz) => {
-      stockMap[sz] = prodStocks[sz] !== undefined ? prodStocks[sz] : 3;
-    });
-    setEditSizeStocks(stockMap);
+    // Load product fabric roll stock
+    const prodStocks = stockLevels[product.id] || { 1: 40 };
+    const rollStock = prodStocks[1] !== undefined
+      ? prodStocks[1]
+      : Object.values(prodStocks).reduce((a, b) => a + b, 0) || 40;
+    setEditSizes([1]);
+    setEditSizeStocks({ 1: rollStock });
     setCustomSizeInput("");
 
     // Load product gallery images
@@ -1088,13 +1085,13 @@ export default function AdminPage() {
     setEditSizes(nextSizes);
     setEditSizeStocks((prev) => ({
       ...prev,
-      [sz]: prev[sz] !== undefined ? prev[sz] : 3,
+      [sz]: prev[sz] !== undefined ? prev[sz] : 40,
     }));
   };
 
   const handleRemoveSizeFromEdit = (sz: number) => {
     if (editSizes.length <= 1) {
-      showToast("Tasarımda en az 1 numara tanımlı olmalıdır.");
+      showToast("Tasarımda en az 1 kumaş stoğu tanımlı olmalıdır.");
       return;
     }
     setEditSizes((prev) => prev.filter((s) => s !== sz));
@@ -1102,8 +1099,8 @@ export default function AdminPage() {
 
   const handleCustomSizeAdd = () => {
     const parsed = parseFloat(customSizeInput.replace(",", "."));
-    if (isNaN(parsed) || parsed < 30 || parsed > 50) {
-      showToast("Lütfen 30 ile 50 arasında geçerli bir numara giriniz (Örn: 35 veya 37.5).");
+    if (isNaN(parsed) || parsed < 1 || parsed > 500) {
+      showToast("Lütfen geçerli bir rulo adedi giriniz.");
       return;
     }
     handleAddSizeToEdit(parsed);
@@ -1114,12 +1111,6 @@ export default function AdminPage() {
     e.preventDefault();
     if (!editingProduct) return;
 
-    if (editSizes.length === 0) {
-      showToast("Lütfen en az bir adet numara belirleyiniz.");
-      return;
-    }
-
-    const sortedSizes = [...editSizes].sort((a, b) => a - b);
     const savedImages = editImages.length > 0 ? editImages : (editingProduct.images || ["/images/perde/tul-1.jpg"]);
 
     setProducts((prev) => {
@@ -1130,11 +1121,11 @@ export default function AdminPage() {
             name: { tr: editNameTr, en: editNameEn || editNameTr },
             category: editCategory,
             price: Number(editPrice),
-            heelHeight: editHeelHeight,
+            heelHeight: editHeelHeight || "280 cm (Maks. 300 cm Boy)",
             material: { tr: editMaterialTr, en: editMaterialEn || editMaterialTr },
             description: { tr: editDescriptionTr, en: editDescriptionEn || editDescriptionTr },
             inStock: editInStock,
-            sizes: sortedSizes,
+            sizes: [1],
             images: savedImages,
           };
         }
@@ -1144,10 +1135,10 @@ export default function AdminPage() {
       return updated;
     });
 
-    // Also persist size stock levels
+    // Also persist fabric roll stock levels
     setStockLevels((prev) => {
       const currentProdStock = prev[editingProduct.id] || {};
-      const updatedProdStock = { ...currentProdStock, ...editSizeStocks };
+      const updatedProdStock = { ...currentProdStock, ...editSizeStocks, 1: editSizeStocks[1] ?? 40 };
       const updated = {
         ...prev,
         [editingProduct.id]: updatedProdStock,
@@ -1158,7 +1149,7 @@ export default function AdminPage() {
 
     const savedName = editNameTr;
     setEditingProduct(null);
-    showToast(`"${savedName}" tasarımı ve görselleri başarıyla güncellendi.`);
+    showToast(`"${savedName}" modeli ve atölye kumaş stoğu başarıyla güncellendi.`);
   };
 
   const handleAddSizeToNew = (sz: number) => {
@@ -1167,13 +1158,13 @@ export default function AdminPage() {
     setNewSizes(nextSizes);
     setNewSizeStocks((prev) => ({
       ...prev,
-      [sz]: prev[sz] !== undefined ? prev[sz] : 3,
+      [sz]: prev[sz] !== undefined ? prev[sz] : 40,
     }));
   };
 
   const handleRemoveSizeFromNew = (sz: number) => {
     if (newSizes.length <= 1) {
-      showToast("Tasarımda en az 1 numara tanımlı olmalıdır.");
+      showToast("Tasarımda en az 1 kumaş stoğu tanımlı olmalıdır.");
       return;
     }
     setNewSizes((prev) => prev.filter((s) => s !== sz));
@@ -1181,8 +1172,8 @@ export default function AdminPage() {
 
   const handleNewCustomSizeAdd = () => {
     const parsed = parseFloat(newCustomSizeInput.replace(",", "."));
-    if (isNaN(parsed) || parsed < 30 || parsed > 50) {
-      showToast("Lütfen 30 ile 50 arasında geçerli bir numara giriniz.");
+    if (isNaN(parsed) || parsed < 1 || parsed > 500) {
+      showToast("Lütfen geçerli bir rulo adedi giriniz.");
       return;
     }
     handleAddSizeToNew(parsed);
@@ -1191,29 +1182,28 @@ export default function AdminPage() {
 
   const handleAddProduct = (e: React.FormEvent) => {
     e.preventDefault();
-    const sortedSizes = [...newSizes].sort((a, b) => a - b);
-    const newId = `dl-${Date.now()}`;
+    const newId = `gp-${Date.now()}`;
     const newProduct: Product = {
       id: newId,
-      slug: (newNameEn || newName).toLowerCase().replace(/\s+/g, "-"),
+      slug: (newNameEn || newName).toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       name: { tr: newName, en: newNameEn || newName },
-      subtitle: { tr: "Yeni Sezon Özel Seri", en: "New Season Atelier Edition" },
+      subtitle: { tr: "Yeni Sezon Özel Ölçü Seri", en: "New Season Bespoke Atelier Edition" },
       category: newCategory,
       curtainType: 'tul',
       price: Number(newPrice),
-      currency: "TRY",
+      currency: "TL",
       images: newImages.length > 0 ? newImages : ["/images/perde/tul-1.jpg"],
-      sizes: sortedSizes,
-      colors: ["Siyah"],
-      heelHeight: newHeel,
+      sizes: [1],
+      colors: ["Kırık Beyaz", "Krem", "Açık Gri"],
+      heelHeight: newHeel || "280 cm (Maks. 300 cm Boy)",
       material: { tr: newMaterial, en: newMaterialEn || newMaterial },
       description: {
-        tr: newDescription || "Gökalp Perde özel ölçü dikim perde modeli.",
-        en: newDescriptionEn || newDescription || "Gokalp Perde custom atelier curtain model.",
+        tr: newDescription || "Gökalp Perde atölyesinde özel ölçü dikilen yüksek kaliteli perde.",
+        en: newDescriptionEn || newDescription || "Gokalp Perde bespoke atelier custom crafted curtain.",
       },
       features: {
-        tr: ["Özel ölçü dikim", "Korniş ruletleri takılı"],
-        en: ["Custom sizing", "Hooks included"],
+        tr: ["Özel ölçü milimetrik dikim", "Korniş ruletleri takılı ve hazır", "Ütü istemez kumaş dokusu"],
+        en: ["Precision bespoke tailoring", "Rail gliders attached", "Easy-care non-iron fabric"],
       },
       inStock: true,
       isNew: true,
@@ -1228,7 +1218,7 @@ export default function AdminPage() {
     setStockLevels((prev) => {
       const updated = {
         ...prev,
-        [newId]: newSizeStocks,
+        [newId]: { 1: newSizeStocks[1] ?? 40 },
       };
       localStorage.setItem("gokalp_perde_stock_levels", JSON.stringify(updated));
       return updated;
@@ -1240,10 +1230,11 @@ export default function AdminPage() {
     setNewDescription("");
     setNewDescriptionEn("");
     setNewLangTab("tr");
-    setNewSizes([36, 37, 38, 39, 40]);
+    setNewSizes([1]);
+    setNewSizeStocks({ 1: 40 });
     setNewImages(["/images/perde/tul-1.jpg"]);
     setNewProductImageUrl("");
-    showToast(`"${newName}" koleksiyona başarıyla eklendi.`);
+    showToast(`"${newName}" perde modeli kataloğa başarıyla eklendi.`);
   };
 
   // Prevent hydration flash
@@ -1689,7 +1680,7 @@ export default function AdminPage() {
                     </div>
                   </div>
                   <div className="text-2xl font-serif text-slate-900 font-medium">
-                    {periodAnalytics.totalUnitsSold} <span className="text-sm font-sans font-normal text-slate-500">Çift</span>
+                    {periodAnalytics.totalUnitsSold} <span className="text-sm font-sans font-normal text-slate-500">Adet Perde</span>
                   </div>
                   <span className="text-[11px] text-slate-500 block">
                     {periodTopProducts.filter((p) => p.quantitySold > 0).length} model satış gördü ({products.filter((p) => p.inStock).length} model aktif)
@@ -1766,7 +1757,7 @@ export default function AdminPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-500 pt-1 gap-2">
                   <span>* Sütunlar ciro hacmini, üzerindeki etiketler sipariş adetlerini temsil eder.</span>
                   <div className="flex items-center gap-3 font-medium">
-                    <span>Satılan: <b className="text-slate-800">{periodAnalytics.totalUnitsSold} Çift</b></span>
+                    <span>Satılan: <b className="text-slate-800">{periodAnalytics.totalUnitsSold} Adet Perde</b></span>
                     <span>Ort. Sepet: <b className="text-slate-800">{formatPrice(periodAnalytics.averageOrderValue)}</b></span>
                     <span className="text-slate-800 font-bold">Toplam Ciro: {formatPrice(periodAnalytics.totalRevenue)}</span>
                   </div>
@@ -1811,7 +1802,7 @@ export default function AdminPage() {
                         </div>
 
                         <div className="flex justify-between text-[10px] text-slate-500">
-                          <span>{item.quantitySold} çift satıldı (%{unitsPct} adet payı)</span>
+                          <span>{item.quantitySold} adet satıldı (%{unitsPct} sipariş payı)</span>
                           <span className="font-semibold text-luxury-gold">%{revPct} Ciro Payı</span>
                         </div>
                       </div>
@@ -2019,7 +2010,7 @@ export default function AdminPage() {
                             </td>
                             <td className="py-3.5 px-4">
                               <span className="font-bold text-slate-900 font-mono text-sm block">
-                                {row.qtySold} <span className="text-xs font-normal text-slate-500">Çift</span>
+                                {row.qtySold} <span className="text-xs font-normal text-slate-500">Adet</span>
                               </span>
                             </td>
                             <td className="py-3.5 px-4">
@@ -2039,7 +2030,7 @@ export default function AdminPage() {
                                 }`}
                               >
                                 {isCritical && <AlertTriangle className="w-3 h-3" />}
-                                {row.totalStock} Çift
+                                {row.totalStock} Top Kumaş
                               </span>
                             </td>
                             <td className="py-3.5 px-4 text-right">
@@ -2623,9 +2614,9 @@ export default function AdminPage() {
             {/* Top Toolbar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-slate-200/90 p-5 rounded-2xl shadow-sm">
               <div>
-                <h3 className="font-serif text-lg text-slate-900 font-semibold">Atelier Stok & Numara Dağılımı</h3>
+                <h3 className="font-serif text-lg text-slate-900 font-semibold">Atelier Kumaş Rulo Stoğu & Perde Ölçü Yönetimi</h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Numara bazlı adetleri güncelleyin. 3 adedin altındaki numaralar kritik stok uyarısı verir.
+                  Model bazlı kumaş rulo stoğunu (Top) ve metre tül kapasitesini yönetin. 5 topun altındaki kumaşlar kritik stok uyarısı verir.
                 </p>
               </div>
 
@@ -2661,7 +2652,7 @@ export default function AdminPage() {
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-semibold uppercase tracking-wider transition shadow-sm"
                 >
                   <Plus className="w-4 h-4 text-luxury-gold" />
-                  <span>Yeni Tasarım Ekle</span>
+                  <span>Yeni Perde Modeli Ekle</span>
                 </button>
               </div>
             </div>
@@ -2670,9 +2661,11 @@ export default function AdminPage() {
             {inventoryViewMode === "cards" ? (
               <div className="grid grid-cols-1 gap-6">
                 {products.map((prod) => {
-                  const prodStock = stockLevels[prod.id] || { 36: 3, 37: 3, 38: 3, 39: 3, 40: 3 };
-                  const totalProdStock = Object.values(prodStock).reduce((a, b) => a + b, 0);
-                  const hasCriticalStock = Object.values(prodStock).some((qty) => qty < 3);
+                  const prodStock = stockLevels[prod.id] || { 1: 40 };
+                  const totalProdStock = prodStock[1] !== undefined
+                    ? prodStock[1]
+                    : Object.values(prodStock).reduce((a, b) => a + b, 0) || 40;
+                  const isCritical = totalProdStock < 5;
 
                   return (
                     <div
@@ -2692,12 +2685,12 @@ export default function AdminPage() {
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="text-[10px] uppercase tracking-wider text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/60">
+                              <span className="text-[10px] uppercase tracking-wider text-emerald-800 font-bold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
                                 {prod.category}
                               </span>
-                              {hasCriticalStock && (
+                              {isCritical && (
                                 <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 animate-pulse">
-                                  <AlertTriangle className="w-3 h-3" /> Kritik Stok
+                                  <AlertTriangle className="w-3 h-3" /> Kritik Kumaş Stoğu
                                 </span>
                               )}
                             </div>
@@ -2705,7 +2698,7 @@ export default function AdminPage() {
                               {prod.name.tr}
                             </h4>
                             <span className="text-xs text-slate-500 font-mono">
-                              Fiyat: <strong className="text-slate-900">{formatPrice(prod.price)}</strong> • Toplam Stok: {totalProdStock} çift
+                              Birim Fiyat: <strong className="text-slate-900">{formatPrice(prod.price)} / m</strong> • Atölye Stoğu: <strong className="text-emerald-800">{totalProdStock} Top Kumaş</strong> (~{totalProdStock * 30} m)
                             </span>
                           </div>
                         </div>
@@ -2732,60 +2725,76 @@ export default function AdminPage() {
                         </div>
                       </div>
 
-                      {/* Stock by Size Matrix */}
-                      <div>
-                        <span className="text-[11px] uppercase tracking-widest text-slate-500 font-medium block mb-2.5">
-                          Numara Bazlı Stok Kırılımı:
-                        </span>
-                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                          {prod.sizes.map((sz) => {
-                            const qty = prodStock[sz] !== undefined ? prodStock[sz] : 3;
-                            const isCritical = qty < 3;
+                      {/* Curtain Parameters & Stock Controls */}
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/70">
+                          <span className="text-[10px] uppercase font-bold text-slate-500 block tracking-wider">
+                            Kumaş Rulo Eni / Yükseklik Limiti
+                          </span>
+                          <span className="text-sm font-bold text-slate-900 block mt-1">
+                            {prod.heelHeight || "280 cm (Maks. 300 cm Boy)"}
+                          </span>
+                          <span className="text-[10px] text-slate-400 mt-0.5 block">Tavan yüksekliği sınırıdır; eksiz dikilir.</span>
+                        </div>
 
-                            return (
-                              <div
-                                key={sz}
-                                className={`p-3 rounded-xl border flex flex-col justify-between gap-2 transition ${
-                                  isCritical
-                                    ? "bg-rose-50/70 border-rose-200"
-                                    : "bg-slate-50/70 border-slate-200/90"
-                                }`}
+                        <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/70">
+                          <span className="text-[10px] uppercase font-bold text-slate-500 block tracking-wider">
+                            Özel Ölçü Kapasitesi
+                          </span>
+                          <span className="text-sm font-bold text-slate-900 block mt-1 font-mono">
+                            En: 100-500 cm • Boy: 150-300 cm
+                          </span>
+                          <span className="text-[10px] text-emerald-700 mt-0.5 block font-medium">Pile: Seyrek, Normal (1x2.5), Sık, Amerikan</span>
+                        </div>
+
+                        <div className={`p-3.5 rounded-xl border flex flex-col justify-between ${
+                          isCritical ? "bg-rose-50/60 border-rose-200" : "bg-emerald-50/40 border-emerald-200/80"
+                        }`}>
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] uppercase font-bold text-slate-600 tracking-wider">
+                              Atölye Kumaş Stoğu
+                            </span>
+                            <span className={`text-[10px] font-bold font-mono px-2 py-0.5 rounded-full ${
+                              isCritical ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-800"
+                            }`}>
+                              ~{totalProdStock * 30} m Tül
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between pt-2">
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                onClick={() => handleStockChange(prod.id, 1, -1)}
+                                className="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 flex items-center justify-center text-sm font-bold shadow-2xs transition"
                               >
-                                <div className="flex items-center justify-between">
-                                  <span className="text-xs font-bold text-slate-900 font-mono">
-                                    {sz} Numara
-                                  </span>
-                                  {isCritical && (
-                                    <span className="text-[9px] uppercase font-bold text-rose-600">
-                                      Azaldı!
-                                    </span>
-                                  )}
-                                </div>
-
-                                <div className="flex items-center justify-between pt-1">
-                                  <button
-                                    onClick={() => handleStockChange(prod.id, sz, -1)}
-                                    className="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 flex items-center justify-center text-xs font-bold transition shadow-xs"
-                                  >
-                                    -
-                                  </button>
-                                  <span
-                                    className={`text-sm font-mono font-bold ${
-                                      isCritical ? "text-rose-700 font-black" : "text-slate-900"
-                                    }`}
-                                  >
-                                    {qty}
-                                  </span>
-                                  <button
-                                    onClick={() => handleStockChange(prod.id, sz, 1)}
-                                    className="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 flex items-center justify-center text-xs font-bold transition shadow-xs"
-                                  >
-                                    +
-                                  </button>
-                                </div>
-                              </div>
-                            );
-                          })}
+                                -
+                              </button>
+                              <span className="font-mono font-bold text-base px-2 text-slate-900 min-w-10 text-center">
+                                {totalProdStock} <span className="text-xs font-normal text-slate-500 font-sans">Top</span>
+                              </span>
+                              <button
+                                onClick={() => handleStockChange(prod.id, 1, 1)}
+                                className="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 flex items-center justify-center text-sm font-bold shadow-2xs transition"
+                              >
+                                +
+                              </button>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <button
+                                onClick={() => handleStockChange(prod.id, 1, 5)}
+                                className="px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-white hover:bg-emerald-100 text-slate-700 border border-slate-200 shadow-2xs transition"
+                                title="5 Top Ekle"
+                              >
+                                +5
+                              </button>
+                              <button
+                                onClick={() => handleStockChange(prod.id, 1, 10)}
+                                className="px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-white hover:bg-emerald-100 text-slate-700 border border-slate-200 shadow-2xs transition"
+                                title="10 Top Ekle"
+                              >
+                                +10
+                              </button>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -2800,23 +2809,24 @@ export default function AdminPage() {
                     <thead className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-600 font-semibold">
                       <tr>
                         <th className="py-4 px-4">Görsel</th>
-                        <th className="py-4 px-4">Model Adı</th>
+                        <th className="py-4 px-4">Perde Modeli</th>
                         <th className="py-4 px-4">Kategori</th>
-                        <th className="py-4 px-4">Fiyat</th>
-                        {allInventorySizes.map((sz) => (
-                          <th key={sz} className="py-4 px-2 text-center font-mono">
-                            {sz}
-                          </th>
-                        ))}
-                        <th className="py-4 px-4 text-center">Toplam Stok</th>
+                        <th className="py-4 px-4">Birim Fiyat</th>
+                        <th className="py-4 px-4">Kumaş Rulo Eni</th>
+                        <th className="py-4 px-4">Ölçü Kapasitesi</th>
+                        <th className="py-4 px-4">Desteklenen Pileler</th>
+                        <th className="py-4 px-4 text-center">Atölye Stoğu (Top & Metre)</th>
                         <th className="py-4 px-4 text-center">Satış Durumu</th>
                         <th className="py-4 px-4 text-right">İşlem</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {products.map((prod) => {
-                        const prodStock = stockLevels[prod.id] || { 36: 3, 37: 3, 38: 3, 39: 3, 40: 3 };
-                        const totalProdStock = Object.values(prodStock).reduce((a, b) => a + b, 0);
+                        const prodStock = stockLevels[prod.id] || { 1: 40 };
+                        const totalProdStock = prodStock[1] !== undefined
+                          ? prodStock[1]
+                          : Object.values(prodStock).reduce((a, b) => a + b, 0) || 40;
+                        const isCritical = totalProdStock < 5;
 
                         return (
                           <tr key={prod.id} className="hover:bg-slate-50/80 transition">
@@ -2838,80 +2848,67 @@ export default function AdminPage() {
                                 {prod.name.tr}
                               </span>
                               <span className="text-[10px] text-slate-400 block">
-                                {prod.heelHeight || "-"}
+                                {prod.subtitle?.tr || "Özel Ölçü Atelier Dikim"}
                               </span>
                             </td>
 
                             {/* Category */}
                             <td className="py-3 px-4">
-                              <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200/60">
+                              <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200/60">
                                 {prod.category}
                               </span>
                             </td>
 
                             {/* Price */}
                             <td className="py-3 px-4 font-mono font-semibold text-slate-900">
-                              {formatPrice(prod.price)}
+                              {formatPrice(prod.price)} / m
                             </td>
 
-                            {/* Size Stocks with in-row buttons (Dynamic according to product sizes) */}
-                            {allInventorySizes.map((sz) => {
-                              const isAvailableInModel = (prod.sizes || []).includes(sz);
-                              if (!isAvailableInModel) {
-                                return (
-                                  <td key={sz} className="py-3 px-2 text-center text-slate-300 font-mono text-[11px]" title={`${sz} numara bu modelde üretilmiyor`}>
-                                    —
-                                  </td>
-                                );
-                              }
+                            {/* Roll Width */}
+                            <td className="py-3 px-4 text-slate-700 font-mono text-[11px]">
+                              {prod.heelHeight || "280 cm (Maks 300)"}
+                            </td>
 
-                              const qty = prodStock[sz] !== undefined ? prodStock[sz] : 3;
-                              const isCritical = qty < 3;
+                            {/* Measurement Range */}
+                            <td className="py-3 px-4 text-slate-600 font-mono text-[11px]">
+                              En 100-500 cm • Boy 150-300 cm
+                            </td>
 
-                              return (
-                                <td key={sz} className="py-3 px-1.5 text-center">
-                                  <div
-                                    className={`inline-flex items-center gap-1 p-1 rounded-lg border ${
-                                      isCritical
-                                        ? "bg-rose-50 border-rose-200"
-                                        : "bg-slate-50 border-slate-200"
-                                    }`}
-                                  >
-                                    <button
-                                      onClick={() => handleStockChange(prod.id, sz, -1)}
-                                      className="w-5 h-5 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center text-[10px] font-bold"
-                                    >
-                                      -
-                                    </button>
-                                    <span
-                                      className={`font-mono font-bold text-xs px-1 ${
-                                        isCritical ? "text-rose-600 font-black" : "text-slate-800"
-                                      }`}
-                                    >
-                                      {qty}
-                                    </span>
-                                    <button
-                                      onClick={() => handleStockChange(prod.id, sz, 1)}
-                                      className="w-5 h-5 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center text-[10px] font-bold"
-                                    >
-                                      +
-                                    </button>
-                                  </div>
-                                </td>
-                              );
-                            })}
-
-                            {/* Total Stock */}
-                            <td className="py-3 px-4 text-center">
-                              <span
-                                className={`px-2.5 py-1 rounded-full text-xs font-mono font-bold border ${
-                                  totalProdStock < 5
-                                    ? "bg-rose-50 text-rose-700 border-rose-200"
-                                    : "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                }`}
-                              >
-                                {totalProdStock} Çift
+                            {/* Pleats */}
+                            <td className="py-3 px-4">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] bg-slate-100 text-slate-700 font-medium">
+                                Seyrek, Normal, Sık, Amerikan
                               </span>
+                            </td>
+
+                            {/* Fabric Stock (Top & Metre) with interactive counter */}
+                            <td className="py-3 px-4 text-center">
+                              <div className="inline-flex items-center gap-1.5 p-1 rounded-xl border border-slate-200 bg-slate-50">
+                                <button
+                                  onClick={() => handleStockChange(prod.id, 1, -1)}
+                                  className="w-6 h-6 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center text-xs font-bold shadow-2xs"
+                                >
+                                  -
+                                </button>
+                                <span className={`font-mono font-bold text-xs px-2 ${
+                                  isCritical ? "text-rose-600 font-black" : "text-slate-900"
+                                }`}>
+                                  {totalProdStock} Top <span className="text-[10px] font-normal text-slate-400">(~{totalProdStock * 30}m)</span>
+                                </span>
+                                <button
+                                  onClick={() => handleStockChange(prod.id, 1, 1)}
+                                  className="w-6 h-6 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center text-xs font-bold shadow-2xs"
+                                >
+                                  +
+                                </button>
+                                <button
+                                  onClick={() => handleStockChange(prod.id, 1, 5)}
+                                  className="ml-1 px-1.5 py-0.5 rounded bg-white hover:bg-emerald-50 text-[10px] font-mono text-emerald-800 border border-slate-200 font-bold"
+                                  title="5 Top Ekle"
+                                >
+                                  +5
+                                </button>
+                              </div>
                             </td>
 
                             {/* Status */}
@@ -2924,7 +2921,7 @@ export default function AdminPage() {
                                     : "bg-rose-50 border-rose-200 text-rose-800"
                                 }`}
                               >
-                                {prod.inStock ? "Aktif" : "Kapalı"}
+                                {prod.inStock ? "Satışta" : "Kapalı"}
                               </button>
                             </td>
 
@@ -3727,7 +3724,7 @@ export default function AdminPage() {
                     <RotateCcw className="w-4 h-4" />
                   </span>
                   <h3 className="font-serif text-lg text-slate-900 font-bold">
-                    Self-Servis İade & Beden Değişim Yönetimi (RMA)
+                    Self-Servis İade & Ölçü Revizyon Yönetimi (RMA)
                   </h3>
                 </div>
                 <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
@@ -4026,11 +4023,11 @@ export default function AdminPage() {
                                       : "bg-indigo-50 text-indigo-800 border border-indigo-200"
                                   }`}
                                 >
-                                  {r.type === "refund" ? "💳 Para İadesi" : `🔄 Değişim: ${r.exchangeSize} Numara`}
+                                  {r.type === "refund" ? "💳 Para İadesi" : r.exchangeSize ? `🔄 Ölçü Revizyonu: ${r.exchangeSize} cm` : "🔄 Boy / Etek Kısaltma Talebi"}
                                 </span>
                                 {r.items.map((it, idx) => (
                                   <span key={idx} className="text-[11px] text-slate-600 block truncate max-w-[180px]">
-                                    {it.productName} ({it.size} No)
+                                    {it.productName} ({it.size && it.size > 1 ? `${it.size} cm` : "Özel Ölçü"})
                                   </span>
                                 ))}
                               </div>
@@ -4272,20 +4269,24 @@ export default function AdminPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-slate-500 font-semibold mb-1">
-                    Topuk Boyu
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs uppercase tracking-wider text-slate-500 font-semibold">
+                      Kumaş Rulo Eni / Yükseklik Limiti
+                    </label>
+                    <span className="text-[10px] text-emerald-700 font-medium">Standart Rulo</span>
+                  </div>
                   <input
                     type="text"
                     value={newHeel}
                     onChange={(e) => setNewHeel(e.target.value)}
-                    placeholder="9 cm / 3.5 in"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-luxury-gold focus:ring-1 focus:ring-luxury-gold"
+                    placeholder="280 cm (Maks. 300 cm Boy)"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
                   />
+                  <span className="text-[10px] text-slate-400 mt-1 block">Dikey dokuma sınırıdır; tavan yüksekliği bu ölçüye kadar eksiz dikilir.</span>
                 </div>
                 <div>
                   <label className="block text-xs uppercase tracking-wider text-slate-500 font-semibold mb-1">
-                    {newLangTab === "tr" ? "Materyal (TR)" : "Material (EN)"}
+                    {newLangTab === "tr" ? "Kumaş Materyali & Dokusu (TR)" : "Material & Texture (EN)"}
                   </label>
                   <input
                     type="text"
@@ -4297,11 +4298,12 @@ export default function AdminPage() {
                     }
                     placeholder={
                       newLangTab === "tr"
-                        ? "%100 Hakiki Deri"
-                        : "100% Genuine Leather"
+                        ? "%100 Keten Dokulu / Karartma Blackout / Jakarlı Örme"
+                        : "100% Linen Textured / Thermal Blackout / Jacquard Weave"
                     }
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-luxury-gold focus:ring-1 focus:ring-luxury-gold"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
                   />
+                  <span className="text-[10px] text-slate-400 mt-1 block">Yıkama talimatı ve kumaş dokusu</span>
                 </div>
               </div>
 
@@ -4327,141 +4329,156 @@ export default function AdminPage() {
               </div>
 
               {/* ========================================================
-                  YENİ ÜRÜN NUMARA / BEDEN VARYANTLARI & BAŞLANGIÇ STOĞU
+                  ÖZEL ÖLÇÜ KAPASİTESİ, PİLE MODELLERİ & ATÖLYE BAŞLANGIÇ STOĞU
                  ======================================================== */}
-              <div className="bg-slate-50/90 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
-                <div className="flex items-center justify-between">
+              <div className="bg-slate-50/90 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-5">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                   <div>
-                    <label className="block text-xs uppercase tracking-wider text-slate-900 font-bold">
-                      Üretilecek Numaralar & Başlangıç Stokları
+                    <label className="block text-xs uppercase tracking-wider text-slate-900 font-bold flex items-center gap-2">
+                      <span>📏 Özel Ölçü Kapasitesi & Pile Seçenekleri</span>
                     </label>
                     <p className="text-[11px] text-slate-500 mt-0.5">
-                      Bu model için üretilecek numaraları seçin ve başlangıç stoklarını belirleyin.
+                      Bu perde modeli için desteklenen milimetrik korniş en-boy limitleri ve pile dikim oranları.
                     </p>
                   </div>
-                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200/80 flex-shrink-0">
-                    {newSizes.length} Beden Seçili
+                  <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex-shrink-0">
+                    Özel Ölçü Dikim Aktif
                   </span>
                 </div>
 
-                {/* Active sizes grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {newSizes.map((sz) => {
-                    const stock = newSizeStocks[sz] !== undefined ? newSizeStocks[sz] : 3;
-                    return (
-                      <div
-                        key={sz}
-                        className="flex items-center justify-between p-2.5 bg-white border border-slate-200 rounded-xl shadow-2xs hover:border-slate-300 transition"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="w-8 h-8 rounded-lg bg-slate-900 text-white font-mono font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-xs">
-                            {sz}
-                          </span>
-                          <div>
-                            <span className="text-[9px] uppercase font-bold text-slate-400 block tracking-wider">
-                              İlk Stok
-                            </span>
-                            <div className="flex items-center gap-1 mt-0.5">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setNewSizeStocks((prev) => ({
-                                    ...prev,
-                                    [sz]: Math.max(0, (prev[sz] ?? 3) - 1),
-                                  }))
-                                }
-                                className="w-5 h-5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold"
-                              >
-                                -
-                              </button>
-                              <input
-                                type="number"
-                                min="0"
-                                value={stock}
-                                onChange={(e) => {
-                                  const val = Math.max(0, parseInt(e.target.value) || 0);
-                                  setNewSizeStocks((prev) => ({ ...prev, [sz]: val }));
-                                }}
-                                className="w-10 text-center font-mono font-bold text-xs bg-slate-50 border border-slate-200 rounded py-0.5"
-                              />
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setNewSizeStocks((prev) => ({
-                                    ...prev,
-                                    [sz]: (prev[sz] ?? 3) + 1,
-                                  }))
-                                }
-                                className="w-5 h-5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold"
-                              >
-                                +
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Remove Size Button */}
-                        <button
-                          type="button"
-                          title={`${sz} Numarayı Çıkar`}
-                          onClick={() => handleRemoveSizeFromNew(sz)}
-                          className="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition flex-shrink-0 ml-1"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Quick Add Common Sizes & Custom Size Input */}
-                <div className="pt-3 border-t border-slate-200/70 space-y-2.5">
-                  <span className="text-[10px] uppercase tracking-wider text-slate-600 font-bold block">
-                    Numara Ekle:
-                  </span>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {[35, 35.5, 36, 36.5, 37, 37.5, 38, 38.5, 39, 39.5, 40, 40.5, 41, 42].map((sz) => {
-                      const isAlreadyAdded = newSizes.includes(sz);
-                      return (
-                        <button
-                          key={sz}
-                          type="button"
-                          disabled={isAlreadyAdded}
-                          onClick={() => handleAddSizeToNew(sz)}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition ${
-                            isAlreadyAdded
-                              ? "bg-slate-100 text-slate-300 border border-slate-200 cursor-not-allowed opacity-50"
-                              : "bg-white hover:bg-slate-900 hover:text-white text-slate-700 border border-slate-200 shadow-2xs"
-                          }`}
-                        >
-                          +{sz}
-                        </button>
-                      );
-                    })}
+                {/* Ölçü Limitleri Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="p-3 bg-white border border-slate-200 rounded-xl">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+                      Genişlik (Korniş Net Eni)
+                    </span>
+                    <div className="flex items-center justify-between mt-1">
+                      <span className="text-sm font-bold text-slate-900 font-mono">100 cm — 500 cm</span>
+                      <span className="text-[11px] text-emerald-700 font-medium bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">Milimetrik Kesim</span>
+                    </div>
                   </div>
 
-                  {/* Custom Size Input */}
-                  <div className="flex items-center gap-2 pt-1">
-                    <input
-                      type="text"
-                      placeholder="Örn: 34 veya 43"
-                      value={newCustomSizeInput}
-                      onChange={(e) => setNewCustomSizeInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          handleNewCustomSizeAdd();
+                  <div className="p-3 bg-white border border-slate-200 rounded-xl">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+                      Yükseklik (Tavan - Süpürgelik Net Boyu)
+                    </span>
+                    <div className="flex items-center justify-between mt-1">
+                      <span className="text-sm font-bold text-slate-900 font-mono">150 cm — 300 cm</span>
+                      <span className="text-[11px] text-slate-600 font-medium bg-slate-100 px-2 py-0.5 rounded">Lazer Etek Dökümü</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Desteklenen Pile Seçenekleri */}
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider text-slate-600 font-bold block mb-2">
+                    Desteklenen Pile Sıklığı Modelleri:
+                  </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    {[
+                      { name: "Seyrek Pile", ratio: "1x2.0", desc: "Hafif Döküm" },
+                      { name: "Normal Pile", ratio: "1x2.5", desc: "En Çok Satan", badge: "Çok Satan" },
+                      { name: "Sık Pile", ratio: "1x3.0", desc: "Zengin Döküm" },
+                      { name: "Amerikan Pile", ratio: "1x4.0", desc: "Küp Pile" },
+                      { name: "Pilesiz / Düz", ratio: "1x1.0", desc: "Düz Dikim" },
+                    ].map((p) => (
+                      <div
+                        key={p.name}
+                        className="p-2.5 rounded-xl border border-slate-200 bg-white shadow-2xs hover:border-emerald-500 transition relative"
+                      >
+                        {p.badge && (
+                          <span className="absolute -top-1.5 -right-1.5 bg-amber-500 text-white text-[8px] font-bold px-1.5 py-0.2 rounded-full uppercase">
+                            {p.badge}
+                          </span>
+                        )}
+                        <span className="block text-xs font-bold text-slate-900">{p.name}</span>
+                        <span className="text-[11px] font-mono text-emerald-700 font-bold">{p.ratio}</span>
+                        <span className="block text-[9px] text-slate-400 mt-0.5">{p.desc}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Atölye Kumaş Stoğu (Top & Metre Tül) */}
+                <div className="pt-3 border-t border-slate-200 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <span className="text-xs uppercase tracking-wider text-slate-900 font-bold block">
+                        🧵 Atölye Başlangıç Kumaş Stoğu (Top & Metre Tül)
+                      </span>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        1 Top kumaş ortalama 30 metre tüldür. Atölyedeki başlangıç rulo sayısını belirleyin.
+                      </p>
+                    </div>
+                    {(() => {
+                      const rolls = newSizeStocks[1] !== undefined ? newSizeStocks[1] : 40;
+                      return (
+                        <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200">
+                          ✓ Başlangıç: {rolls} Top (~{rolls * 30}m)
+                        </span>
+                      );
+                    })()}
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-center gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-slate-600 font-medium">Kumaş Rulo (Top):</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setNewSizeStocks((prev) => ({
+                            ...prev,
+                            1: Math.max(0, (prev[1] ?? 40) - 1),
+                          }))
                         }
-                      }}
-                      className="w-36 bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-900 font-mono placeholder:text-slate-400 focus:outline-none focus:border-luxury-gold"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleNewCustomSizeAdd}
-                      className="px-3 py-1.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-semibold uppercase tracking-wider transition"
-                    >
-                      + Numara Ekle
-                    </button>
+                        className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center font-bold text-sm transition"
+                      >
+                        -
+                      </button>
+                      <input
+                        type="number"
+                        min="0"
+                        value={newSizeStocks[1] !== undefined ? newSizeStocks[1] : 40}
+                        onChange={(e) => {
+                          const val = Math.max(0, parseInt(e.target.value) || 0);
+                          setNewSizeStocks((prev) => ({ ...prev, 1: val }));
+                        }}
+                        className="w-16 text-center font-mono font-bold text-sm bg-slate-50 border border-slate-200 rounded-lg py-1 text-slate-900 focus:outline-none focus:border-emerald-600"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setNewSizeStocks((prev) => ({
+                            ...prev,
+                            1: (prev[1] ?? 40) + 1,
+                          }))
+                        }
+                        className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center font-bold text-sm transition"
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    <div className="h-6 w-px bg-slate-200 hidden sm:block" />
+
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-[10px] text-slate-400 uppercase font-semibold">Hızlı Belirle:</span>
+                      {[10, 25, 40, 50, 100].map((setQty) => (
+                        <button
+                          key={setQty}
+                          type="button"
+                          onClick={() =>
+                            setNewSizeStocks((prev) => ({
+                              ...prev,
+                              1: setQty,
+                            }))
+                          }
+                          className="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-50 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-200 text-slate-700 border border-slate-200 transition"
+                        >
+                          {setQty} Top
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -4720,7 +4737,7 @@ export default function AdminPage() {
                       required
                       value={editNameTr}
                       onChange={(e) => setEditNameTr(e.target.value)}
-                      placeholder="Örn: Aethelgard Heykelsi Topuklu"
+                      placeholder="Örn: Keten Dokulu Jakarlı Tül Perde"
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-luxury-gold focus:ring-1 focus:ring-luxury-gold"
                     />
                   </div>
@@ -4738,7 +4755,7 @@ export default function AdminPage() {
                       type="text"
                       value={editNameEn}
                       onChange={(e) => setEditNameEn(e.target.value)}
-                      placeholder="e.g. Aethelgard Sculptural Heel"
+                      placeholder="e.g. Linen Textured Jacquard Sheer Curtain"
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-luxury-gold focus:ring-1 focus:ring-luxury-gold"
                     />
                   </div>
@@ -4778,23 +4795,27 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Topuk Boyu & Materyal (Language Dynamic) */}
+              {/* Kumaş Rulo Eni & Materyal Dokusu */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-slate-500 font-semibold mb-1">
-                    Topuk Boyu
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs uppercase tracking-wider text-slate-500 font-semibold">
+                      Kumaş Rulo Eni / Yükseklik Limiti
+                    </label>
+                    <span className="text-[10px] text-emerald-700 font-medium">Standart Dokuma</span>
+                  </div>
                   <input
                     type="text"
                     value={editHeelHeight}
                     onChange={(e) => setEditHeelHeight(e.target.value)}
-                    placeholder="9 cm / 3.5 in"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-luxury-gold focus:ring-1 focus:ring-luxury-gold"
+                    placeholder="280 cm (Maks. 300 cm Boy)"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
                   />
+                  <span className="text-[10px] text-slate-400 mt-1 block">Dikey dokuma sınırıdır; tavan yüksekliği bu ölçüye kadar eksiz dikilir.</span>
                 </div>
                 <div>
                   <label className="block text-xs uppercase tracking-wider text-slate-500 font-semibold mb-1">
-                    {editLangTab === "tr" ? "Materyal (TR)" : "Material (EN)"}
+                    {editLangTab === "tr" ? "Kumaş Materyali & Dokusu (TR)" : "Material & Texture (EN)"}
                   </label>
                   <input
                     type="text"
@@ -4806,11 +4827,12 @@ export default function AdminPage() {
                     }
                     placeholder={
                       editLangTab === "tr"
-                        ? "%100 Hakiki Dana Derisi & Özel Döküm Topuk"
-                        : "100% Genuine Calfskin & Cast Sculptural Heel"
+                        ? "%100 Keten Dokulu / Karartma Blackout / Jakarlı Örme"
+                        : "100% Linen Textured / Thermal Blackout / Jacquard Weave"
                     }
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-luxury-gold focus:ring-1 focus:ring-luxury-gold"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
                   />
+                  <span className="text-[10px] text-slate-400 mt-1 block">Yıkama talimatı ve kumaş dokusu</span>
                 </div>
               </div>
 
@@ -4837,141 +4859,159 @@ export default function AdminPage() {
               </div>
 
               {/* ========================================================
-                  NUMARA / BEDEN VARYANTLARI & NUMARA BAZLI STOK YÖNETİMİ
+                  ÖZEL ÖLÇÜ KAPASİTESİ, PİLE MODELLERİ & ATÖLYE KUMAŞ STOĞU
                  ======================================================== */}
-              <div className="bg-slate-50/90 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
-                <div className="flex items-center justify-between">
+              <div className="bg-slate-50/90 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-5">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                   <div>
-                    <label className="block text-xs uppercase tracking-wider text-slate-900 font-bold">
-                      Üretilen Numaralar & Numara Bazlı Stok
+                    <label className="block text-xs uppercase tracking-wider text-slate-900 font-bold flex items-center gap-2">
+                      <span>📏 Özel Ölçü Kapasitesi & Pile Seçenekleri</span>
                     </label>
                     <p className="text-[11px] text-slate-500 mt-0.5">
-                      Satıştan kaldırmak istediğiniz numaranın yanındaki ✕ ikonuna basabilir, yeni gelen numaraları aşağıdan ekleyebilirsiniz.
+                      Bu perde modeli için desteklenen milimetrik korniş en-boy limitleri ve pile dikim oranları.
                     </p>
                   </div>
-                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200/80 flex-shrink-0">
-                    {editSizes.length} Beden Satışta
+                  <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex-shrink-0">
+                    Özel Ölçü Dikim Aktif
                   </span>
                 </div>
 
-                {/* Active sizes grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {editSizes.map((sz) => {
-                    const stock = editSizeStocks[sz] !== undefined ? editSizeStocks[sz] : 3;
-                    return (
-                      <div
-                        key={sz}
-                        className="flex items-center justify-between p-2.5 bg-white border border-slate-200 rounded-xl shadow-2xs hover:border-slate-300 transition"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="w-8 h-8 rounded-lg bg-slate-900 text-white font-mono font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-xs">
-                            {sz}
-                          </span>
-                          <div>
-                            <span className="text-[9px] uppercase font-bold text-slate-400 block tracking-wider">
-                              Stok Adedi
-                            </span>
-                            <div className="flex items-center gap-1 mt-0.5">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setEditSizeStocks((prev) => ({
-                                    ...prev,
-                                    [sz]: Math.max(0, (prev[sz] ?? 3) - 1),
-                                  }))
-                                }
-                                className="w-5 h-5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold"
-                              >
-                                -
-                              </button>
-                              <input
-                                type="number"
-                                min="0"
-                                value={stock}
-                                onChange={(e) => {
-                                  const val = Math.max(0, parseInt(e.target.value) || 0);
-                                  setEditSizeStocks((prev) => ({ ...prev, [sz]: val }));
-                                }}
-                                className="w-10 text-center font-mono font-bold text-xs bg-slate-50 border border-slate-200 rounded py-0.5"
-                              />
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setEditSizeStocks((prev) => ({
-                                    ...prev,
-                                    [sz]: (prev[sz] ?? 3) + 1,
-                                  }))
-                                }
-                                className="w-5 h-5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold"
-                              >
-                                +
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Remove Size Button */}
-                        <button
-                          type="button"
-                          title={`${sz} Numarayı Bu Modelden Kaldır`}
-                          onClick={() => handleRemoveSizeFromEdit(sz)}
-                          className="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition flex-shrink-0 ml-1"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Quick Add Common Sizes & Custom Size Input */}
-                <div className="pt-3 border-t border-slate-200/70 space-y-2.5">
-                  <span className="text-[10px] uppercase tracking-wider text-slate-600 font-bold block">
-                    Hızlı Numara Ekle (Sık Kullanılanlar):
-                  </span>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {[35, 35.5, 36, 36.5, 37, 37.5, 38, 38.5, 39, 39.5, 40, 40.5, 41, 42].map((sz) => {
-                      const isAlreadyAdded = editSizes.includes(sz);
-                      return (
-                        <button
-                          key={sz}
-                          type="button"
-                          disabled={isAlreadyAdded}
-                          onClick={() => handleAddSizeToEdit(sz)}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition ${
-                            isAlreadyAdded
-                              ? "bg-slate-100 text-slate-300 border border-slate-200 cursor-not-allowed opacity-50"
-                              : "bg-white hover:bg-slate-900 hover:text-white text-slate-700 border border-slate-200 shadow-2xs"
-                          }`}
-                        >
-                          +{sz}
-                        </button>
-                      );
-                    })}
+                {/* Ölçü Limitleri Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="p-3 bg-white border border-slate-200 rounded-xl">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+                      Genişlik (Korniş Net Eni)
+                    </span>
+                    <div className="flex items-center justify-between mt-1">
+                      <span className="text-sm font-bold text-slate-900 font-mono">100 cm — 500 cm</span>
+                      <span className="text-[11px] text-emerald-700 font-medium bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">Milimetrik Kesim</span>
+                    </div>
                   </div>
 
-                  {/* Custom Size Input */}
-                  <div className="flex items-center gap-2 pt-1">
-                    <input
-                      type="text"
-                      placeholder="Örn: 34 veya 43"
-                      value={customSizeInput}
-                      onChange={(e) => setCustomSizeInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          handleCustomSizeAdd();
+                  <div className="p-3 bg-white border border-slate-200 rounded-xl">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+                      Yükseklik (Tavan - Süpürgelik Net Boyu)
+                    </span>
+                    <div className="flex items-center justify-between mt-1">
+                      <span className="text-sm font-bold text-slate-900 font-mono">150 cm — 300 cm</span>
+                      <span className="text-[11px] text-slate-600 font-medium bg-slate-100 px-2 py-0.5 rounded">Lazer Etek Dökümü</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Desteklenen Pile Seçenekleri */}
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider text-slate-600 font-bold block mb-2">
+                    Desteklenen Pile Sıklığı Modelleri:
+                  </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    {[
+                      { name: "Seyrek Pile", ratio: "1x2.0", desc: "Hafif Döküm" },
+                      { name: "Normal Pile", ratio: "1x2.5", desc: "En Çok Satan", badge: "Çok Satan" },
+                      { name: "Sık Pile", ratio: "1x3.0", desc: "Zengin Döküm" },
+                      { name: "Amerikan Pile", ratio: "1x4.0", desc: "Küp Pile" },
+                      { name: "Pilesiz / Düz", ratio: "1x1.0", desc: "Düz Dikim" },
+                    ].map((p) => (
+                      <div
+                        key={p.name}
+                        className="p-2.5 rounded-xl border border-slate-200 bg-white shadow-2xs hover:border-emerald-500 transition relative"
+                      >
+                        {p.badge && (
+                          <span className="absolute -top-1.5 -right-1.5 bg-amber-500 text-white text-[8px] font-bold px-1.5 py-0.2 rounded-full uppercase">
+                            {p.badge}
+                          </span>
+                        )}
+                        <span className="block text-xs font-bold text-slate-900">{p.name}</span>
+                        <span className="text-[11px] font-mono text-emerald-700 font-bold">{p.ratio}</span>
+                        <span className="block text-[9px] text-slate-400 mt-0.5">{p.desc}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Atölye Kumaş Stoğu (Top & Metre Tül) */}
+                <div className="pt-3 border-t border-slate-200 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <span className="text-xs uppercase tracking-wider text-slate-900 font-bold block">
+                        🧵 Atölye Kumaş Stoğu (Top & Metre Tül)
+                      </span>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        1 Top kumaş ortalama 30 metre tüldür. Atölyedeki rulo sayısını güncelleyin.
+                      </p>
+                    </div>
+                    {(() => {
+                      const rolls = editSizeStocks[1] !== undefined ? editSizeStocks[1] : 40;
+                      const isLow = rolls < 5;
+                      return (
+                        <span className={`text-xs font-mono font-bold px-2.5 py-1 rounded-full border ${
+                          isLow ? "bg-rose-50 text-rose-700 border-rose-200" : "bg-emerald-50 text-emerald-800 border-emerald-200"
+                        }`}>
+                          {isLow ? `⚠️ Kritik Stok: ${rolls} Top` : `✓ Yeterli: ${rolls} Top (~${rolls * 30}m)`}
+                        </span>
+                      );
+                    })()}
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-center gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-slate-600 font-medium">Kumaş Rulo (Top):</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditSizeStocks((prev) => ({
+                            ...prev,
+                            1: Math.max(0, (prev[1] ?? 40) - 1),
+                          }))
                         }
-                      }}
-                      className="w-36 bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-900 font-mono placeholder:text-slate-400 focus:outline-none focus:border-luxury-gold"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleCustomSizeAdd}
-                      className="px-3 py-1.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-semibold uppercase tracking-wider transition"
-                    >
-                      + Numara Ekle
-                    </button>
+                        className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center font-bold text-sm transition"
+                      >
+                        -
+                      </button>
+                      <input
+                        type="number"
+                        min="0"
+                        value={editSizeStocks[1] !== undefined ? editSizeStocks[1] : 40}
+                        onChange={(e) => {
+                          const val = Math.max(0, parseInt(e.target.value) || 0);
+                          setEditSizeStocks((prev) => ({ ...prev, 1: val }));
+                        }}
+                        className="w-16 text-center font-mono font-bold text-sm bg-slate-50 border border-slate-200 rounded-lg py-1 text-slate-900 focus:outline-none focus:border-emerald-600"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditSizeStocks((prev) => ({
+                            ...prev,
+                            1: (prev[1] ?? 40) + 1,
+                          }))
+                        }
+                        className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center font-bold text-sm transition"
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    <div className="h-6 w-px bg-slate-200 hidden sm:block" />
+
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-[10px] text-slate-400 uppercase font-semibold">Hızlı Ekle:</span>
+                      {[+5, +10, +25, +50].map((addQty) => (
+                        <button
+                          key={addQty}
+                          type="button"
+                          onClick={() =>
+                            setEditSizeStocks((prev) => ({
+                              ...prev,
+                              1: (prev[1] ?? 40) + addQty,
+                            }))
+                          }
+                          className="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-50 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-200 text-slate-700 border border-slate-200 transition"
+                        >
+                          +{addQty} Top
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
