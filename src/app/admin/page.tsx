@@ -15,7 +15,6 @@ import {
 } from "@/utils/analytics";
 import { getInitialOrders } from "@/data/seedOrders";
 import CategoryManager from "@/components/admin/CategoryManager";
-import ProjectKanbanBoard from "@/components/admin/ProjectKanbanBoard";
 import {
   calculateRFM,
   exportRFMCustomersToCSV,
@@ -309,10 +308,10 @@ export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
 
-  // Tabs: analytics | orders | inventory | customers | categories | abandoned_carts | returns | project_board
+  // Tabs: orders | analytics | inventory | customers | categories | abandoned_carts | returns
   const [activeTab, setActiveTab] = useState<
-    "analytics" | "orders" | "inventory" | "customers" | "categories" | "abandoned_carts" | "returns" | "project_board"
-  >("project_board");
+    "orders" | "analytics" | "inventory" | "customers" | "categories" | "abandoned_carts" | "returns"
+  >("orders");
 
   // Time range for analytics: '7d' | '30d' | '3m' | '6m' | '1y' | 'last_year' | 'custom'
   const [analyticsRange, setAnalyticsRange] = useState<TimeFilterPeriod>("1y");
@@ -916,15 +915,15 @@ export default function AdminPage() {
   // WhatsApp tracking message generator
   const getWhatsAppTrackingMsg = (order: Order) => {
     const carrierUrl = getCarrierTrackingUrl(order.trackingCarrier, order.trackingNumber);
-    const siteUrl = `https://designiumlab.com/siparis-takip?query=${order.id}`;
+    const siteUrl = `/siparis-takip?query=${order.id}`;
 
     return encodeURIComponent(
-      `Sayın ${order.customerName}, Designium Lab atölyemizden verdiğiniz #${order.id} numaralı siparişiniz özenle paketlenerek kargoya teslim edilmiştir.\n\n` +
+      `Sayın ${order.customerName}, Gökalp Perde atölyemizden verdiğiniz #${order.id} numaralı özel ölçü siparişiniz dikimi tamamlanarak kargoya teslim edilmiştir.\n\n` +
         `📦 Kargo Firması: ${order.trackingCarrier || "Kargo"}\n` +
         `🔢 Takip Numarası: ${order.trackingNumber || "-"}\n` +
         (carrierUrl ? `🌐 Kargo Takip Linki: ${carrierUrl}\n` : "") +
         `📱 Sitemizden Takip: ${siteUrl}\n\n` +
-        `Tasarımınızı keyifli günlerde kullanmanız dileğiyle.`
+        `Perdelerinizi keyifli günlerde kullanmanız dileğiyle.`
     );
   };
 
@@ -1175,12 +1174,12 @@ export default function AdminPage() {
       heelHeight: newHeel,
       material: { tr: newMaterial, en: newMaterialEn || newMaterial },
       description: {
-        tr: newDescription || "Designium Lab yeni sezon el yapımı kadın ayakkabısı.",
-        en: newDescriptionEn || newDescription || "Designium Lab new season handcrafted footwear.",
+        tr: newDescription || "Gökalp Perde özel ölçü dikim perde modeli.",
+        en: newDescriptionEn || newDescription || "Gokalp Perde custom atelier curtain model.",
       },
       features: {
-        tr: ["Hakiki deri saya", "Özel iç taban yastıklaması"],
-        en: ["Genuine leather upper", "Cushioned insole"],
+        tr: ["Özel ölçü dikim", "Korniş ruletleri takılı"],
+        en: ["Custom sizing", "Hooks included"],
       },
       inStock: true,
       isNew: true,
@@ -1228,14 +1227,14 @@ export default function AdminPage() {
       <div className="min-h-screen bg-[#f8f9fa] flex flex-col justify-center items-center p-6 text-slate-900">
         <div className="max-w-md w-full bg-white border border-slate-200/90 rounded-2xl p-8 sm:p-10 shadow-xl relative overflow-hidden">
           <div className="text-center mb-8">
-            <span className="text-[10px] tracking-[0.3em] uppercase text-luxury-gold font-bold block mb-2">
-              Atelier Portal
+            <span className="text-[10px] tracking-[0.3em] uppercase text-emerald-700 font-bold block mb-2">
+              Atölye Yönetim Portalı
             </span>
-            <h2 className="font-serif text-2xl tracking-widest text-slate-900 font-medium">
-              DESIGNIUM LAB
+            <h2 className="font-serif text-2xl tracking-widest text-slate-900 font-bold">
+              GÖKALP PERDE
             </h2>
             <span className="text-xs text-slate-500 block mt-1">
-              Yönetim & E-Ticaret Paneli Girişi
+              Özel Ölçü & Sipariş Yönetim Paneli
             </span>
           </div>
 
@@ -1248,7 +1247,7 @@ export default function AdminPage() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="atakan"
+                placeholder="admin"
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-luxury-gold focus:ring-1 focus:ring-luxury-gold transition"
                 required
               />
@@ -1310,15 +1309,15 @@ export default function AdminPage() {
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link href="/" className="group flex flex-col">
-              <span className="font-serif text-xl tracking-[0.25em] text-slate-900 uppercase group-hover:text-luxury-gold transition font-medium">
-                DESIGNIUM LAB
+              <span className="font-serif text-xl tracking-[0.2em] text-slate-900 uppercase group-hover:text-emerald-700 transition font-bold">
+                GÖKALP PERDE
               </span>
-              <span className="text-[9px] tracking-[0.35em] uppercase text-slate-400">
-                Atelier Intelligence & Yönetim Paneli
+              <span className="text-[9px] tracking-[0.25em] uppercase text-emerald-800 font-semibold">
+                Özel Ölçü Atölye & Yönetim Paneli
               </span>
             </Link>
-            <span className="hidden sm:inline-flex px-2.5 py-0.5 rounded text-[10px] uppercase font-bold tracking-widest bg-amber-50 text-amber-800 border border-amber-200">
-              Admin V2.0
+            <span className="hidden sm:inline-flex px-2.5 py-0.5 rounded text-[10px] uppercase font-bold tracking-widest bg-emerald-50 text-emerald-800 border border-emerald-200">
+              Atölye V2.0
             </span>
           </div>
 
@@ -1328,7 +1327,7 @@ export default function AdminPage() {
               target="_blank"
               className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-700 hover:text-slate-900 border border-slate-200 rounded-full hover:bg-slate-100 transition"
             >
-              <Truck className="w-3.5 h-3.5 text-luxury-gold" /> Müşteri Kargo Portalı
+              <Truck className="w-3.5 h-3.5 text-emerald-600" /> Müşteri Kargo Portalı
             </Link>
 
             <Link
@@ -1351,39 +1350,27 @@ export default function AdminPage() {
         {/* Navigation Tabs Bar */}
         <div className="max-w-7xl mx-auto px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto py-2 border-t border-slate-200/80">
           <button
-            onClick={() => setActiveTab("project_board")}
+            onClick={() => setActiveTab("orders")}
             className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-wider font-medium rounded-lg transition whitespace-nowrap ${
-              activeTab === "project_board"
-                ? "bg-slate-900 text-white font-semibold shadow-md border-b-2 border-luxury-gold"
+              activeTab === "orders"
+                ? "bg-slate-900 text-white font-semibold shadow-md border-b-2 border-emerald-500"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
-            <Kanban className="w-3.5 h-3.5 text-luxury-gold" />
-            <span>🚀 Proje & Görev Panosu</span>
+            <ShoppingBag className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Sipariş Yönetimi ({orders.length})</span>
           </button>
 
           <button
             onClick={() => setActiveTab("analytics")}
             className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-wider font-medium rounded-lg transition whitespace-nowrap ${
               activeTab === "analytics"
-                ? "bg-slate-900 text-white font-semibold shadow-md"
+                ? "bg-slate-900 text-white font-semibold shadow-md border-b-2 border-emerald-500"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
-            <BarChart3 className="w-3.5 h-3.5 text-luxury-gold" />
+            <BarChart3 className="w-3.5 h-3.5 text-emerald-400" />
             <span>Satış & Ciro Analitiği</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("orders")}
-            className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-wider font-medium rounded-lg transition whitespace-nowrap ${
-              activeTab === "orders"
-                ? "bg-slate-900 text-white font-semibold shadow-md"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-          >
-            <ShoppingBag className="w-3.5 h-3.5 text-luxury-gold" />
-            <span>Sipariş Yönetimi ({orders.length})</span>
           </button>
 
           <button
@@ -1450,11 +1437,6 @@ export default function AdminPage() {
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl mx-auto px-6 py-8 w-full space-y-8">
-        {/* =========================================================================
-            TAB 0: PROJE & GÖREV PANOSU (KANBAN)
-           ========================================================================= */}
-        {activeTab === "project_board" && <ProjectKanbanBoard />}
-
         {/* =========================================================================
             TAB 1: SATIŞ & CİRO ANALİTİĞİ & KAPSAMLI SATIŞ LİSTESİ
            ========================================================================= */}
@@ -3547,7 +3529,7 @@ export default function AdminPage() {
                       filteredAbandonedCarts.map((c) => {
                         const cleanPhone = c.phone.replace(/\D/g, "");
                         const waMsg = encodeURIComponent(
-                          `Sayın ${c.customerName}, Designium Lab sepetinizdeki el yapımı ayakkabınız sizi bekliyor! Size özel %10 indirim kuponunuz: WELCOME10 ile siparişinizi tamamlayabilirsiniz: https://designiumlab.com`
+                          `Sayın ${c.customerName}, Gökalp Perde sepetinizdeki özel ölçü perdeniz sizi bekliyor! Size özel %10 indirim kuponunuz: WELCOME10 ile siparişinizi tamamlayabilirsiniz.`
                         );
 
                         return (
@@ -4049,7 +4031,7 @@ export default function AdminPage() {
 
                               <a
                                 href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-                                  `Sayın ${r.customerName}, Designium Lab #${r.orderId} nolu siparişinize ait ${r.id} nolu iade/değişim talebiniz hakkında concierge ekibimizden ulaşıyoruz.`
+                                  `Sayın ${r.customerName}, Gökalp Perde #${r.orderId} nolu siparişinize ait ${r.id} nolu tadilat/değişim talebiniz hakkında atölye ekibimizden ulaşıyoruz.`
                                 )}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
@@ -5556,7 +5538,7 @@ export default function AdminPage() {
             <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
               <a
                 href={`https://wa.me/${selectedCustomer.phone.replace(/\D/g, "")}?text=${encodeURIComponent(
-                  `Sayın ${selectedCustomer.name}, Designium Lab Atelier olarak ${selectedCustomer.segment.name} segmentinize özel concierge ayrıcalıklarımız hakkında bilgi vermek isteriz.`
+                  `Sayın ${selectedCustomer.name}, Gökalp Perde Atölyesi olarak ${selectedCustomer.segment.name} segmentinize özel ayrıcalıklarımız hakkında bilgi vermek isteriz.`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
