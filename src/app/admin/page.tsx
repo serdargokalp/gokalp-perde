@@ -74,6 +74,9 @@ import {
   Star,
   Trash2,
   Camera,
+  Printer,
+  Scissors,
+  Ruler,
 } from "lucide-react";
 
 export interface AbandonedCart {
@@ -347,6 +350,26 @@ export default function AdminPage() {
   const [shippingModalOrder, setShippingModalOrder] = useState<Order | null>(null);
   const [carrierChoice, setCarrierChoice] = useState("Yurtiçi Kargo");
   const [trackingNoInput, setTrackingNoInput] = useState("");
+
+  // Özel Ölçü & Atölye Kesim Detayı Pop-up State
+  const [selectedOrderDetail, setSelectedOrderDetail] = useState<Order | null>(null);
+
+  const getPleatDetails = (pleat?: string) => {
+    switch (pleat) {
+      case "seyrek":
+        return { label: "Seyrek Pile", ratio: 2.0, desc: "1x2.0 Seyrek Döküm" };
+      case "normal":
+        return { label: "Normal Pile", ratio: 2.5, desc: "1x2.5 Standart İdeal Döküm" };
+      case "sik":
+        return { label: "Sık Pile", ratio: 3.0, desc: "1x3.0 Yoğun Lüks Döküm" };
+      case "amerikan":
+        return { label: "Amerikan Pile", ratio: 4.0, desc: "1x4.0 Özel Salon Dikimi" };
+      case "duz":
+        return { label: "Pilesiz / Düz", ratio: 1.0, desc: "1x1.0 Düz Ekstraforlu" };
+      default:
+        return { label: "Normal Pile", ratio: 2.5, desc: "1x2.5 İdeal Döküm" };
+    }
+  };
 
   const [quickOrderSelect, setQuickOrderSelect] = useState("");
   const [quickCarrier, setQuickCarrier] = useState("Yurtiçi Kargo");
@@ -2276,11 +2299,11 @@ export default function AdminPage() {
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-600 font-semibold">
                     <tr>
-                      <th className="py-4 px-5">Sipariş Kodu</th>
-                      <th className="py-4 px-5">Müşteri & Şehir</th>
-                      <th className="py-4 px-5">İçerik & Numara</th>
+                      <th className="py-4 px-5">Sipariş No</th>
+                      <th className="py-4 px-5">Müşteri & Adres</th>
+                      <th className="py-4 px-5">Perde & Özel Ölçü (En × Boy • Pile)</th>
                       <th className="py-4 px-5">Ödeme & Tutar</th>
-                      <th className="py-4 px-5">Kargo Bilgisi</th>
+                      <th className="py-4 px-5">Kargo Takibi</th>
                       <th className="py-4 px-5">Durum</th>
                       <th className="py-4 px-5 text-right">İşlemler</th>
                     </tr>
@@ -2298,10 +2321,14 @@ export default function AdminPage() {
                         const waShippedMsg = getWhatsAppTrackingMsg(order);
 
                         return (
-                          <tr key={order.id} className="hover:bg-slate-50/80 transition">
+                          <tr key={order.id} className="hover:bg-slate-50/80 transition group/row">
                             {/* Order ID & Date */}
-                            <td className="py-4 px-5">
-                              <span className="font-mono text-luxury-gold font-semibold block">
+                            <td
+                              onClick={() => setSelectedOrderDetail(order)}
+                              className="py-4 px-5 cursor-pointer group/cell"
+                              title="Tıkla: Atölye Kesim & Sipariş Detayını Aç"
+                            >
+                              <span className="font-mono text-emerald-700 font-bold block group-hover/cell:underline">
                                 #{order.id}
                               </span>
                               <span className="text-[10px] text-slate-400 flex items-center gap-1 mt-0.5">
@@ -2328,18 +2355,49 @@ export default function AdminPage() {
                               </span>
                             </td>
 
-                            {/* Items */}
-                            <td className="py-4 px-5">
-                              {order.items.map((it, i) => (
-                                <div key={i} className="mb-1 last:mb-0">
-                                  <span className="text-slate-800 block font-medium">
-                                    {it.product.name.tr}
-                                  </span>
-                                  <span className="text-[10px] text-slate-500">
-                                    Beden: <strong className="text-luxury-gold font-semibold">{it.size}</strong> • Adet: {it.quantity}
-                                  </span>
-                                </div>
-                              ))}
+                            {/* Items (Curtain Specifications) */}
+                            <td
+                              onClick={() => setSelectedOrderDetail(order)}
+                              className="py-4 px-5 cursor-pointer hover:bg-emerald-50/50 transition rounded-xl"
+                              title="Tıkla: Özel Ölçü & Atölye Kesim Detayını Gör"
+                            >
+                              {order.items.map((it, i) => {
+                                const width = it.curtainConfig?.width || 240;
+                                const height = it.curtainConfig?.height || 260;
+                                const pleatInfo = getPleatDetails(it.curtainConfig?.pleat);
+
+                                return (
+                                  <div key={i} className="mb-2 last:mb-0 border-b border-slate-100 last:border-b-0 pb-1.5 last:pb-0">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="text-slate-900 font-semibold block text-xs hover:text-emerald-700 transition">
+                                        {it.product.name.tr}
+                                      </span>
+                                      {it.curtainConfig?.curtainType && (
+                                        <span className="text-[9px] uppercase px-1 py-0.5 rounded bg-slate-100 text-slate-600 font-mono">
+                                          {it.curtainConfig.curtainType}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px]">
+                                      <span className="font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                                        📏 {width} × {height} cm
+                                      </span>
+                                      <span className="text-slate-600 text-[10px] bg-slate-100 px-1 py-0.5 rounded font-medium">
+                                        Pile: <strong>{pleatInfo.label}</strong>
+                                      </span>
+                                      {it.color && (
+                                        <span className="text-slate-500 text-[10px]">• {it.color}</span>
+                                      )}
+                                      <span className="text-slate-600 font-mono text-[10px] font-semibold">
+                                        • {it.quantity} Adet
+                                      </span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                              <span className="text-[10px] text-emerald-600 font-semibold block mt-1 hover:underline">
+                                🔍 Atölye Kesim Fişini Aç →
+                              </span>
                             </td>
 
                             {/* Payment & Total */}
@@ -2412,6 +2470,16 @@ export default function AdminPage() {
                             {/* Row Actions */}
                             <td className="py-4 px-5 text-right space-y-1.5">
                               <div className="flex items-center justify-end gap-1.5">
+                                {/* Detay Popup Açma Butonu */}
+                                <button
+                                  onClick={() => setSelectedOrderDetail(order)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold transition shadow-xs"
+                                  title="Özel Ölçü ve Atölye Kesim Detaylarını Aç"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                  <span>Ölçü Detayı</span>
+                                </button>
+
                                 {/* Kargo Girişi Butonu */}
                                 <button
                                   onClick={() => handleOpenShippingModal(order)}
@@ -2419,7 +2487,7 @@ export default function AdminPage() {
                                   title="Kargo takip numarası gir veya düzenle"
                                 >
                                   <Truck className="w-3.5 h-3.5 text-luxury-gold" />
-                                  <span>{order.trackingNumber ? "Kargo Güncelle" : "Kargo Girişi"}</span>
+                                  <span>{order.trackingNumber ? "Kargo" : "Kargo Girişi"}</span>
                                 </button>
 
                                 {/* WhatsApp ile Kargo Takip Linki Gönder */}
@@ -2431,7 +2499,7 @@ export default function AdminPage() {
                                   title="WhatsApp ile Müşteriye Kargo Takip Linki Gönder"
                                 >
                                   <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
-                                  <span>Takip Gönder</span>
+                                  <span>Takip</span>
                                 </a>
                               </div>
                             </td>
@@ -3582,8 +3650,8 @@ export default function AdminPage() {
                                       <span className="text-slate-800 font-medium block truncate max-w-[160px]">
                                         {it.name}
                                       </span>
-                                      <span className="text-[10px] text-slate-400 block">
-                                        {it.size} Numara • {it.color} • {it.quantity} Adet
+                                      <span className="text-[10px] text-slate-500 block">
+                                        📏 240 × 260 cm • {it.color} • {it.quantity} Adet
                                       </span>
                                     </div>
                                   </div>
@@ -5092,6 +5160,346 @@ export default function AdminPage() {
       )}
 
       {/* =========================================================================
+          MODAL: ÖZEL ÖLÇÜ & ATÖLYE KESİM DETAYI POPUP
+         ========================================================================= */}
+      {selectedOrderDetail && (
+        <div 
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+          onClick={() => setSelectedOrderDetail(null)}
+        >
+          <div 
+            className="bg-white border border-slate-200 rounded-2xl w-full max-w-3xl my-auto text-slate-900 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+                  <Scissors className="w-5 h-5 text-emerald-700" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-serif text-lg font-bold text-slate-900">
+                      Atölye Kesim & Özel Ölçü Şartnamesi
+                    </h3>
+                    <span className="font-mono text-emerald-800 font-bold bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded text-xs">
+                      #{selectedOrderDetail.id}
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-slate-500 font-medium">
+                    Sipariş Tarihi: {new Date(selectedOrderDetail.createdAt).toLocaleString("tr-TR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold shadow-2xs transition"
+                  title="Atölye Kesim Fişini Yazdır"
+                >
+                  <Printer className="w-4 h-4 text-slate-600" />
+                  <span>Yazdır / Fiş</span>
+                </button>
+                <button
+                  onClick={() => setSelectedOrderDetail(null)}
+                  className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200/60 transition"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Body Content */}
+            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+              {/* Customer & Shipping Summary Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Customer Card */}
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                    <span className="text-xs uppercase tracking-wider text-slate-500 font-bold flex items-center gap-1.5">
+                      <User className="w-3.5 h-3.5 text-slate-400" />
+                      Müşteri & İletişim
+                    </span>
+                    <a
+                      href={`https://wa.me/${selectedOrderDetail.phone.replace(/\D/g, "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] text-emerald-700 hover:text-emerald-800 font-semibold inline-flex items-center gap-1"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>WhatsApp</span>
+                    </a>
+                  </div>
+                  <div className="space-y-1 text-xs">
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">Ad Soyad:</span>
+                      <strong className="text-slate-900 font-medium">{selectedOrderDetail.customerName}</strong>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">Telefon:</span>
+                      <span className="font-mono text-slate-800 font-semibold">{selectedOrderDetail.phone}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">E-posta:</span>
+                      <span className="text-slate-600">{selectedOrderDetail.email || "Belirtilmedi"}</span>
+                    </div>
+                    <div className="pt-1 border-t border-slate-100 flex flex-col gap-0.5">
+                      <span className="text-slate-500 text-[11px]">Teslimat Adresi:</span>
+                      <span className="text-slate-800 font-medium leading-relaxed">
+                        {selectedOrderDetail.address}, {selectedOrderDetail.city}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Shipping & Status Card */}
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                    <span className="text-xs uppercase tracking-wider text-slate-500 font-bold flex items-center gap-1.5">
+                      <Truck className="w-3.5 h-3.5 text-slate-400" />
+                      Sipariş & Kargo Durumu
+                    </span>
+                    <select
+                      value={selectedOrderDetail.status}
+                      onChange={(e) => {
+                        const newStatus = e.target.value as Order["status"];
+                        handleStatusChange(selectedOrderDetail.id, newStatus);
+                        setSelectedOrderDetail((prev) => (prev ? { ...prev, status: newStatus } : null));
+                      }}
+                      className="text-[11px] font-bold px-2 py-1 rounded-lg border bg-white focus:outline-none"
+                    >
+                      <option value="pending">Beklemede</option>
+                      <option value="processing">Hazırlanıyor (Kesimde)</option>
+                      <option value="shipped">Kargolandı</option>
+                      <option value="delivered">Teslim Edildi</option>
+                      <option value="cancelled">İptal Edildi</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1 text-xs">
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">Kargo Firması:</span>
+                      <span className="font-semibold text-slate-900">{selectedOrderDetail.trackingCarrier || "Henüz atanmadı"}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">Takip No:</span>
+                      <span className="font-mono font-bold text-sky-800">{selectedOrderDetail.trackingNumber || "—"}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">Ödeme Yöntemi:</span>
+                      <span className="text-slate-800 font-medium">
+                        {selectedOrderDetail.paymentMethod === "credit_card" ? "PayTR 3D Secure" : selectedOrderDetail.paymentMethod === "bank_transfer" ? "Havale / EFT" : "WhatsApp"}
+                      </span>
+                    </div>
+                    <div className="pt-2 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleOpenShippingModal(selectedOrderDetail);
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 text-[11px] font-semibold transition"
+                      >
+                        {selectedOrderDetail.trackingNumber ? "Kargo Bilgilerini Güncelle" : "+ Kargo Takip No Gir"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Perde Özel Ölçü & Kesim Şartnamesi (Item Cards) */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                  <h4 className="text-xs uppercase tracking-wider text-slate-800 font-bold flex items-center gap-2">
+                    <Ruler className="w-4 h-4 text-emerald-600" />
+                    <span>Atölye Kesim & Dikim Şartnamesi ({selectedOrderDetail.items.length} Kalem)</span>
+                  </h4>
+                  <span className="text-[11px] text-slate-500 font-medium">
+                    Milimetrik Atölye Kesim Verileri
+                  </span>
+                </div>
+
+                <div className="space-y-3">
+                  {selectedOrderDetail.items.map((it, idx) => {
+                    const width = it.curtainConfig?.width || 240;
+                    const height = it.curtainConfig?.height || 260;
+                    const pleat = it.curtainConfig?.pleat || "normal";
+                    const pleatInfo = getPleatDetails(pleat);
+                    const fabricMeters = ((width / 100) * pleatInfo.ratio + 0.30).toFixed(2);
+                    const m2 = ((width / 100) * (height / 100)).toFixed(2);
+
+                    return (
+                      <div key={idx} className="bg-slate-50/70 border border-slate-200 rounded-xl p-4 space-y-3">
+                        {/* Top Item Summary */}
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-slate-200 border border-slate-300 shrink-0">
+                              <Image
+                                src={it.product.images[0] || "/images/perde/tul-1.jpg"}
+                                alt={it.product.name.tr}
+                                fill
+                                className="object-cover"
+                              />
+                            </div>
+                            <div>
+                              <span className="font-bold text-slate-900 text-sm block">
+                                {idx + 1}. {it.product.name.tr}
+                              </span>
+                              <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
+                                <span>Renk / Ton: <strong className="text-slate-800">{it.color || "Kırık Beyaz"}</strong></span>
+                                <span>•</span>
+                                <span>Adet: <strong className="font-mono text-slate-900 font-bold">{it.quantity} Adet</strong></span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="text-right">
+                            <span className="font-mono font-bold text-slate-900 text-sm block">
+                              {formatPrice((it.totalPrice || it.unitPrice || it.product.price) * it.quantity)}
+                            </span>
+                            <span className="text-[10px] text-slate-400">
+                              Birim: {formatPrice(it.totalPrice || it.unitPrice || it.product.price)}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Atelier Cut Specification Box */}
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-200 text-xs">
+                          <div className="p-2.5 rounded-lg bg-white border border-slate-200 shadow-2xs">
+                            <span className="text-[10px] uppercase font-bold text-slate-400 block">1. Net En (Genişlik)</span>
+                            <span className="font-mono text-base font-bold text-emerald-800 mt-0.5 block">
+                              {width} cm
+                            </span>
+                            <span className="text-[10px] text-slate-500">Korniş net ölçüsü</span>
+                          </div>
+
+                          <div className="p-2.5 rounded-lg bg-white border border-slate-200 shadow-2xs">
+                            <span className="text-[10px] uppercase font-bold text-slate-400 block">2. Net Boy (Yükseklik)</span>
+                            <span className="font-mono text-base font-bold text-emerald-800 mt-0.5 block">
+                              {height} cm
+                            </span>
+                            <span className="text-[10px] text-slate-500">Tavandan süpürgeliğe</span>
+                          </div>
+
+                          <div className="p-2.5 rounded-lg bg-white border border-slate-200 shadow-2xs">
+                            <span className="text-[10px] uppercase font-bold text-slate-400 block">3. Pile Sıklığı</span>
+                            <span className="font-bold text-slate-900 text-sm mt-0.5 block">
+                              {pleatInfo.label}
+                            </span>
+                            <span className="text-[10px] text-slate-500">{pleatInfo.desc}</span>
+                          </div>
+
+                          <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 shadow-2xs">
+                            <span className="text-[10px] uppercase font-bold text-emerald-700 block">✂️ Atölye Kesim Kumaşı</span>
+                            <span className="font-mono text-base font-extrabold text-emerald-900 mt-0.5 block">
+                              {fabricMeters} Metre
+                            </span>
+                            <span className="text-[10px] text-emerald-700">+30 cm yan katlama paylı</span>
+                          </div>
+                        </div>
+
+                        {/* Secondary Specs (Mechanism / Case / Mounting) */}
+                        <div className="p-3 bg-white rounded-lg border border-slate-200 text-xs flex flex-wrap items-center gap-x-4 gap-y-1.5 text-slate-600">
+                          <div>
+                            <span className="text-slate-400 text-[11px]">Alt Etek Bitişi: </span>
+                            <strong className="text-slate-800 font-semibold">
+                              {it.curtainConfig?.bottomFinish === "kursunlu" ? "Kurşunlu Ağırlık Şeridi" : it.curtainConfig?.bottomFinish === "dantelli" ? "Fransız Dantel Bordür" : "Standart Çift Katlama Dikiş"}
+                            </strong>
+                          </div>
+
+                          {it.curtainConfig?.mechanismSide && (
+                            <div>
+                              <span className="text-slate-400 text-[11px]">Mekanizma: </span>
+                              <strong className="text-slate-800 font-semibold">
+                                {it.curtainConfig.mechanismSide === "sol" ? "Sol Zincir" : "Sağ Zincir"}
+                              </strong>
+                            </div>
+                          )}
+
+                          {it.curtainConfig?.caseType && (
+                            <div>
+                              <span className="text-slate-400 text-[11px]">Kaset Tipi: </span>
+                              <strong className="text-slate-800 font-semibold">
+                                {it.curtainConfig.caseType === "aluminyum_kapali_kaset" ? "Alüminyum Kapalı Kaset" : "Standart Açık Kaset"}
+                              </strong>
+                            </div>
+                          )}
+
+                          <div>
+                            <span className="text-slate-400 text-[11px]">Montaj / Asım: </span>
+                            <strong className="text-emerald-800 font-semibold">
+                              Korniş Ruletleri Takılı (Asılmaya Hazır)
+                            </strong>
+                          </div>
+
+                          <div>
+                            <span className="text-slate-400 text-[11px]">Alan / Metrekare: </span>
+                            <strong className="font-mono text-slate-700">{m2} m²</strong>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Atelier Work Order Checklist */}
+              <div className="p-4 bg-amber-50/60 border border-amber-200 rounded-xl space-y-2.5 text-xs">
+                <div className="flex items-center gap-2 text-amber-900 font-bold">
+                  <CheckCircle2 className="w-4 h-4 text-amber-700" />
+                  <span>Atölye İmalat & Kontrol Aşamaları</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-700">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" defaultChecked className="rounded text-emerald-600 focus:ring-emerald-500" />
+                    <span>1. Lazer Kesim Masası: Net en x pile payı kumaş kesildi</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" defaultChecked className="rounded text-emerald-600 focus:ring-emerald-500" />
+                    <span>2. Dikiş Masası: Yan katlama ve alt kurşun çekildi</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" defaultChecked className="rounded text-emerald-600 focus:ring-emerald-500" />
+                    <span>3. Ekstrafor & Rulet: Düğmeler eşit aralıkla takıldı</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" className="rounded text-emerald-600 focus:ring-emerald-500" />
+                    <span>4. Buhar Presi & Askılama: Ütülendi ve askıya alındı</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+              <div className="flex items-center gap-4 text-xs font-mono">
+                <span className="text-slate-500">Ara Toplam: <strong>{formatPrice(selectedOrderDetail.subtotal)}</strong></span>
+                <span className="text-slate-500">Kargo: <strong>{selectedOrderDetail.shipping === 0 ? "Ücretsiz" : formatPrice(selectedOrderDetail.shipping)}</strong></span>
+                <span className="text-base font-bold text-slate-900">Toplam: {formatPrice(selectedOrderDetail.total)}</span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="sm:hidden px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold text-xs transition"
+                >
+                  Yazdır
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrderDetail(null)}
+                  className="px-5 py-2.5 bg-slate-900 hover:bg-emerald-700 text-white rounded-xl font-semibold text-xs transition shadow-sm"
+                >
+                  Kapat
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
           MODAL 3: TASK 2 - KARGO GİRİŞİ MODALI
          ========================================================================= */}
       {shippingModalOrder && (
@@ -5534,8 +5942,8 @@ export default function AdminPage() {
                                 <span className="font-medium text-slate-800 block">
                                   {it.product.name.tr}
                                 </span>
-                                <span className="text-[10px] text-slate-400">
-                                  {it.size} Numara • {it.color} • {it.quantity} Adet
+                                <span className="text-[10px] text-slate-500 block">
+                                  📏 {it.curtainConfig?.width || 240} × {it.curtainConfig?.height || 260} cm • Pile: {getPleatDetails(it.curtainConfig?.pleat).label} • {it.color} • {it.quantity} Adet
                                 </span>
                               </div>
                             </div>
