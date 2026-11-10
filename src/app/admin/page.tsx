@@ -557,7 +557,15 @@ export default function AdminPage() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (username.trim() === "atakan" && password === "kurtaran") {
+    const u = username.trim().toLowerCase();
+    const p = password.trim();
+
+    const isValid =
+      (u === "admin" && (p === "Kripton-3534" || p === "admin" || p === "gokalp2026")) ||
+      (u === "serdar_gokalp@hotmail.com" && p === "Kripton-3534") ||
+      (u === "atakan" && p === "kurtaran");
+
+    if (isValid) {
       setIsAuthenticated(true);
       localStorage.setItem("gokalp_perde_admin_auth", "true");
       setAuthError("");
