@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBM Perde · Görsel Stüdyosu</title>
+<style>
+:root{color-scheme:light;--ink:#152b38;--muted:#526571;--line:#d9e4e3;--blue:#136a88;--green:#16745e;--bg:#f5f8f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:#102b39;color:white;padding:18px 22px}
+.brand{max-width:960px;margin:auto;display:flex;align-items:center;gap:12px}
+.mark{background:#1c6e82;border-radius:10px;padding:8px 10px;font-weight:750}
+.brand small{display:block;color:#c1d6de}
+main{max-width:960px;margin:auto;padding:22px 16px 40px;display:grid;gap:16px}
+section{background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,24px)}
+h1,h2,h3,p{margin:0}
+h1,h2{font-size:clamp(21px,4vw,27px);line-height:1.2}
+h3{font-size:17px}
+p{color:var(--muted);margin-top:6px}
+button,input,a.action{font:inherit;min-height:44px;border-radius:10px}
+button,a.action{display:inline-flex;justify-content:center;align-items:center;background:white;color:var(--ink);border:1px solid var(--line);padding:8px 12px;text-decoration:none;font-weight:650;cursor:pointer}
+button.primary,a.primary{background:var(--blue);border-color:var(--blue);color:white}
+button:disabled{cursor:default;opacity:.48}
+:focus-visible{outline:3px solid #2a829d;outline-offset:3px}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 0}
+.steps button{padding:4px;min-width:0}
+.steps [aria-current=step]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.steps .done{color:var(--green);background:#e9f6f0}
+.capture{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:18px}
+.stage{position:relative;overflow:hidden;display:grid;place-items:center;aspect-ratio:4/3;background:#e9f0f1;border-radius:12px}
+.stage img,.stage video{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#28637a}
+.stage.live svg{color:white;filter:drop-shadow(0 0 2px black)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+label{display:block;font-weight:650;margin-top:14px}
+input[type=text]{margin-top:6px;width:min(100%,320px);padding:8px 10px;border:1px solid #a6b8bc}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+article{border:1px solid var(--line);border-radius:12px;padding:10px;overflow:hidden}
+article img{width:100%;aspect-ratio:1;object-fit:contain;background:#e9f0f1;border-radius:8px;margin:8px 0 4px}
+article .action{width:100%;margin-top:6px}
+.status{min-height:1.5em}
+.error{color:#a1272d}
+[hidden]{display:none!important}
+@media(max-width:600px){.capture{grid-template-columns:1fr;gap:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{max-height:37vh}.steps{margin:12px 0}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true">BB</span><div><strong>BBM PERDE</strong><small>Görsel Stüdyosu</small></div></div></header>
+<main>
+<section aria-labelledby="captureTitle">
+  <h1 id="captureTitle">Perdenin fotoğraflarını çek</h1>
+  <p id="count"></p>
+  <nav id="steps" class="steps" aria-label="Çekim adımları"></nav>
+  <div class="capture">
+    <div id="stage" class="stage">
+      <img id="preview" alt="" hidden>
+      <video id="video" autoplay playsinline muted hidden></video>
+      <svg id="guide" viewBox="0 0 400 300" aria-hidden="true"><path id="outline" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="8 5"/></svg>
+    </div>
+    <div>
+      <h3 id="shotTitle"></h3>
+      <p id="shotHint"></p>
+      <div class="actions">
+        <button id="camera" class="primary" type="button">Kamerayı aç</button>
+        <button id="snap" class="primary" type="button" hidden>Fotoğrafı çek</button>
+        <button id="close" type="button" hidden>Kapat</button>
+        <button id="native" type="button" hidden>Telefon kamerası</button>
+        <button id="pick" type="button">Galeriden seç</button>
+        <button id="next" type="button" hidden>Sonraki çekim</button>
+      </div>
+      <input id="phone" type="file" accept="image/*" capture="environment" hidden>
+      <input id="gallery" type="file" accept="image/*" hidden>
+      <p id="captureStatus" class="status" role="status"></p>
+    </div>
+  </div>
+</section>
+<section aria-labelledby="resultTitle">
+  <h2 id="resultTitle">Görselleri oluştur ve indir</h2>
+  <label for="code">Ürün kodu</label>
+  <input id="code" type="text" maxlength="48" placeholder="Örn. ZB-012" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="codeHint">
+  <p id="codeHint">Dosya adı için A–Z, 0–9, tire veya alt çizgi kullanın.</p>
+  <div class="actions">
+    <button id="start" class="primary" type="button" disabled>6 görsel oluştur</button>
+    <button id="retry" type="button" hidden>Yeniden dene</button>
+    <a id="zip" class="action primary" hidden>6 JPG indir (ZIP)</a>
+    <button id="reset" type="button" hidden>Yeni çekim</button>
+  </div>
+  <p id="service" class="status" role="status"></p>
+  <p id="progress" role="status"></p>
+  <div id="results" class="grid"></div>
+</section>
+</main>
+<script>
+'use strict';
+const shots = [
+  ['Önden', 'Perdeyi tam karşıdan çekin. Üst kasa ve alt kenar kadraja sığsın.', 'M95 45H305V256H95Z M95 80H305 M95 219H305'],
+  ['Sağ açı', 'Sağdan yaklaşık 30° açıyla çekin. Perdenin tamamı görünsün.', 'M112 65L305 42V258L112 232Z M112 95L305 78'],
+  ['Sol açı', 'Soldan yaklaşık 30° açıyla çekin. Perdenin tamamı görünsün.', 'M95 42L288 65V232L95 258Z M95 78L288 95'],
+  ['Üst kasa', 'Kasayı ve kumaşın kasadan çıktığı hattı yakından çekin.', 'M66 87H334V165H66Z M80 190H320'],
+  ['Alt kenar ve etek', 'Alt profilin tamamını ve varsa eteğin şeklini ve bitişini net gösterin.', 'M62 150H338 M62 201H338 M62 222H338'],
+  ['Yakın doku', 'File ve opak şeritlerin aynı karede göründüğü net bir yakın plan çekin.', 'M90 66H310V234H90Z M90 130H310 M90 178H310'],
+];
+const titles = ['Karşıdan', 'Açılı', 'Açık / kapalı', 'Gece', 'Doku detayı', 'İkili perde'];
+const ids = titles.map((_, i) => 'P' + (i + 1));
+const $ = id => document.getElementById(id);
+const photos = Array(6).fill(null);
+const steps = shots.map(([title], index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('aria-label', (index + 1) + '. ' + title);
+  button.onclick = () => select(index);
+  $('steps').append(button);
+  return button;
+});
+const cards = new Map();
+for (const [i, id] of ids.entries()) {
+  const card = document.createElement('article');
+  const title = document.createElement('h3');
+  const image = document.createElement('img');
+  const empty = document.createElement('p');
+  const link = document.createElement('a');
+  title.textContent = id + ' · ' + titles[i];
+  image.alt = titles[i] + ' perde ürün görseli';
+  image.hidden = link.hidden = true;
+  empty.textContent = 'Bekliyor';
+  link.className = 'action';
+  link.textContent = 'JPG indir';
+  link.setAttribute('aria-label', id + ' ' + titles[i] + ' JPG indir');
+  card.append(title, image, empty, link);
+  $('results').append(card);
+  cards.set(id, { image, empty, link });
+}
+
+let selected = 0;
+let stream;
+let cameraTicket = 0;
+let cameraFallback = false;
+let converting = false;
+let captureTarget = 0;
+let configured = false;
+let submitting = false;
+let running = false;
+let job = null;
+let ready = [];
+let failed = false;
+let pollTimer;
+let failures = 0;
+
+function message(id, value, error = false) {
+  $(id).textContent = value;
+  $(id).classList.toggle('error', error);
+}
+
+function code() {
+  const value = $('code').value.trim();
+  return /^[A-Za-z0-9_-]{1,48}$/.test(value) ? value : '';
+}
+
+function render() {
+  const total = photos.filter(Boolean).length;
+  const locked = converting || submitting || Boolean(job);
+  $('count').textContent = total + ' / 6 çekim hazır';
+  const [title, hint, path] = shots[selected];
+  $('shotTitle').textContent = (selected + 1) + ' / 6 · ' + title;
+  $('shotHint').textContent = hint;
+  $('outline').setAttribute('d', path);
+  steps.forEach((button, i) => {
+    button.textContent = photos[i] ? (i + 1) + ' ✓' : i + 1;
+    button.classList.toggle('done', Boolean(photos[i]));
+    button.setAttribute('aria-current', i === selected ? 'step' : 'false');
+    button.disabled = converting;
+  });
+  const photo = photos[selected];
+  if (photo) $('preview').src = photo.url;
+  else $('preview').removeAttribute('src');
+  $('preview').hidden = Boolean(stream) || !photo;
+  $('video').hidden = !stream;
+  $('stage').classList.toggle('live', Boolean(stream));
+  $('guide').hidden = !stream && Boolean(photo);
+  $('camera').hidden = Boolean(stream) || Boolean(job);
+  $('camera').textContent = navigator.mediaDevices?.getUserMedia ? 'Kamerayı aç' : 'Telefon kamerası';
+  $('camera').disabled = $('pick').disabled = $('snap').disabled = locked;
+  $('pick').hidden = Boolean(stream) || Boolean(job);
+  $('native').hidden = !cameraFallback || Boolean(stream) || Boolean(job);
+  $('native').disabled = locked;
+  $('snap').hidden = $('close').hidden = !stream;
+  $('next').hidden = !photo || selected === 5 || Boolean(job) || Boolean(stream);
+  $('next').disabled = converting || submitting;
+  $('start').hidden = Boolean(job);
+  $('start').disabled = !configured || total !== 6 || !code() || locked;
+  $('start').textContent = submitting ? 'Fotoğraflar gönderiliyor…' : '6 görsel oluştur';
+  $('retry').hidden = !failed || running;
+  $('retry').disabled = submitting;
+  $('reset').hidden = !job || running;
+  $('reset').disabled = submitting;
+  for (const [id, { image, empty, link }] of cards) {
+    const available = Boolean(job && ready.includes(id));
+    if (available && !image.hasAttribute('src')) image.src = job + '/' + id;
+    if (!available) image.removeAttribute('src');
+    image.hidden = !available;
+    empty.hidden = available;
+    link.hidden = !available || !code();
+    if (!link.hidden) link.href = job + '/' + id + '?code=' + encodeURIComponent(code());
+  }
+  $('zip').hidden = ready.length !== 6 || !code();
+  if (!$('zip').hidden) $('zip').href = job + '/zip?code=' + encodeURIComponent(code());
+}
+
+function select(index) {
+  selected = index;
+  message('captureStatus', '');
+  render();
+}
+
+function stopCamera() {
+  cameraTicket++;
+  stream?.getTracks().forEach(track => track.stop());
+  stream = null;
+  $('video').srcObject = null;
+  render();
+}
+
+function openPicker(id) {
+  captureTarget = selected;
+  $(id).click();
+}
+
+$('camera').onclick = async () => {
+  if (!navigator.mediaDevices?.getUserMedia) return openPicker('phone');
+  const ticket = ++cameraTicket;
+  message('captureStatus', 'Kamera izni bekleniyor…');
+  try {
+    const opened = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } },
+      audio: false,
+    });
+    if (ticket !== cameraTicket) {
+      opened.getTracks().forEach(track => track.stop());
+      return;
+    }
+    stream = opened;
+    $('video').srcObject = stream;
+    message('captureStatus', '');
+    render();
+  } catch {
+    if (ticket === cameraTicket) {
+      cameraFallback = true;
+      message('captureStatus', 'Kamera açılamadı. Telefon kamerasını veya galeriyi kullanın.', true);
+      render();
+    }
+  }
+};
+$('close').onclick = stopCamera;
+$('native').onclick = () => openPicker('phone');
+$('pick').onclick = () => openPicker('gallery');
+$('next').onclick = () => select(selected + 1);
+window.addEventListener('pagehide', stopCamera);
+
+async function savePhoto(source, width, height, index) {
+  if (!width || !height) throw new Error('Fotoğraf henüz hazır değil.');
+  const canvas = document.createElement('canvas');
+  const scale = Math.min(1, 1920 / Math.max(width, height));
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const context = canvas.getContext('2d', { alpha: false });
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(source, 0, 0, canvas.width, canvas.height);
+  let blob;
+  for (const quality of [.92, .82, .68, .5]) {
+    blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+    if (blob && blob.size <= 1500000) break;
+  }
+  if (!blob || blob.type !== 'image/jpeg' || blob.size > 1500000) throw new Error('Fotoğraf hazırlanamadı.');
+  if (photos[index]) URL.revokeObjectURL(photos[index].url);
+  photos[index] = { blob, url: URL.createObjectURL(blob) };
+  stopCamera();
+  if (index < 5 && !photos[index + 1]) select(index + 1);
+  message('captureStatus', (index + 1) + '. çekim hazır.');
+}
+
+async function capture(work) {
+  if (converting || submitting || job) return;
+  converting = true;
+  render();
+  try { await work(); }
+  catch { message('captureStatus', 'Fotoğraf okunamadı. Yeniden çekin veya galeriden JPG seçin.', true); }
+  finally { converting = false; render(); }
+}
+
+$('snap').onclick = () => capture(() => {
+  const video = $('video');
+  return savePhoto(video, video.videoWidth, video.videoHeight, selected);
+});
+for (const id of ['phone', 'gallery']) {
+  $(id).onchange = event => {
+    const file = event.target.files[0];
+    const index = captureTarget;
+    event.target.value = '';
+    if (!file) return;
+    void capture(async () => {
+      const url = URL.createObjectURL(file);
+      try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        await savePhoto(image, image.naturalWidth, image.naturalHeight, index);
+      } finally { URL.revokeObjectURL(url); }
+    });
+  };
+}
+
+function encode(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = () => reject(new Error('Fotoğraf okunamadı.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function api(path, data, method = 'POST') {
+  const options = { signal: AbortSignal.timeout(data ? 60000 : 12000), cache: 'no-store' };
+  if (data) Object.assign(options, {
+    method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+  });
+  const response = await fetch(path, options);
+  const payload = await response.json();
+  if (!response.ok) throw Object.assign(new Error(payload.error), { status: response.status });
+  return payload;
+}
+
+async function checkService() {
+  if (!/^https?:$/.test(location.protocol)) {
+    message('service', 'Görsel üretimi için bu HTML’yi BBM Perde sunucusu üzerinden açın.', true);
+    return;
+  }
+  try {
+    configured = (await api('/api/health')).configured === true;
+    message('service', configured ?
+      'Oluştur dediğinizde altı fotoğraf görsel işleme için OpenAI’ye gönderilir.' :
+      'Görsel üretimi için sunucuda OpenAI API anahtarı gerekli.', !configured);
+  } catch {
+    message('service', 'BBM Perde sunucusuna ulaşılamadı. Bağlantıyı kontrol edip sayfayı yeniden açın.', true);
+  }
+  render();
+}
+
+async function poll() {
+  try {
+    const state = await api(job);
+    failures = 0;
+    ready = state.ready;
+    running = state.running;
+    failed = Boolean(state.error);
+    message('progress', state.error || (running ?
+      ready.length + ' / 6 hazır · ' + state.current + ' işleniyor…' :
+      ready.length + ' / 6 görsel hazır. JPG’leri kaynak fotoğraflarla karşılaştırın.'), failed);
+    if (running) pollTimer = setTimeout(poll, 2600);
+  } catch (error) {
+    if (error.status === 404) {
+      job = null;
+      running = failed = false;
+      ready = [];
+      message('progress', 'Üretim oturumu sona erdi. Açık sayfadaki çekimlerle yeniden oluşturabilirsiniz.', true);
+    } else {
+      failures++;
+      message('progress', 'Bağlantı kesildi. Üretim durumu yeniden kontrol ediliyor…', true);
+      pollTimer = setTimeout(poll, Math.min(failures * 2600, 15000));
+    }
+  }
+  render();
+}
+
+$('code').oninput = () => {
+  const invalid = Boolean($('code').value.trim() && !code());
+  $('code').setAttribute('aria-invalid', String(invalid));
+  $('codeHint').classList.toggle('error', invalid);
+  render();
+};
+$('start').onclick = async () => {
+  submitting = true;
+  stopCamera();
+  message('progress', '');
+  try {
+    const { id } = await api('/api/jobs', { photos: await Promise.all(photos.map(photo => encode(photo.blob))) });
+    job = '/api/jobs/' + id;
+    running = true;
+    void poll();
+  } catch (error) {
+    message('progress', error.status ? error.message : 'Fotoğraflar gönderilemedi. Bağlantıyı kontrol edin.', true);
+  } finally { submitting = false; render(); }
+};
+$('retry').onclick = async () => {
+  submitting = true;
+  render();
+  try {
+    await api(job + '/retry', {});
+    failed = false;
+    running = true;
+    void poll();
+  } catch (error) {
+    message('progress', error.status ? error.message : 'Yeniden bağlanılamadı.', true);
+    if (error.status === 404) void poll();
+  } finally { submitting = false; render(); }
+};
+$('reset').onclick = async () => {
+  if (!confirm('Bu sayfadaki çekimler ve indirme bağlantıları kapatılacak. Yeni çekime başlansın mı?')) return;
+  submitting = true;
+  render();
+  try {
+    await api(job, {}, 'DELETE');
+  } catch (error) {
+    if (error.status !== 404) {
+      message('progress', 'Oturum kapatılamadı. Bağlantıyı kontrol edip yeniden deneyin.', true);
+      return;
+    }
+  } finally { submitting = false; render(); }
+  clearTimeout(pollTimer);
+  for (const photo of photos) if (photo) URL.revokeObjectURL(photo.url);
+  photos.fill(null);
+  job = null;
+  ready = [];
+  running = failed = false;
+  $('code').value = '';
+  $('code').oninput();
+  message('progress', '');
+  select(0);
+  $('captureTitle').scrollIntoView();
+};
+render();
+void checkService();
+</script>
+</body>
+</html>
